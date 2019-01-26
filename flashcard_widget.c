@@ -100,6 +100,7 @@ GtkWidget* flashcard_widget_new(Flashcard *fc) {
 void flashcard_widget_free(FlashcardWidget *fcwidget) {
     // gtk_widget_destroy ommited as GTK claims to remove all children
     // of a container
+    gtk_widget_destroy (GTK_WIDGET (fcwidget));
 }
 
 void show_reverse(GtkWidget *widget, FlashcardWidget *fcwidget) {

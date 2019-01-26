@@ -16,7 +16,7 @@
 */
 
 #include "gtk/gtk.h"
-#include "glib/glib.h"
+#include "glib.h"
 
 #include "flashcard.h"
 
