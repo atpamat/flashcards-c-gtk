@@ -4,12 +4,14 @@ Short description
 
 Building from Source
 --------------------
-###Dependencies
+### Dependencies
 + GTK3+
 + sqlite3
 
-###Steps
+### Steps
 1. `$ make`
+1. `flashcards` will install to `bin` directory
 
 Usage
 -----
+
