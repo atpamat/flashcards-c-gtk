@@ -1,0 +1,143 @@
+/*  Flashcards application
+    Copyright (C) 2019 Paweł Matuszewski
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#include "flashcard_widget.h"
+#include "image_loader.h"
+
+void show_reverse(GtkWidget *widget, FlashcardWidget *fcwidget);
+void flashcard_widget_clear(FlashcardWidget *fcwidget);
+
+enum {
+    SCORE_ASSIGNED,
+    LAST_SIGNAL
+};
+
+static guint fcwidget_signals[LAST_SIGNAL] = { 0 };
+
+G_DEFINE_TYPE(FlashcardWidget, flashcard_widget, GTK_TYPE_BOX)
+
+static void flashcard_widget_class_init(FlashcardWidgetClass *klass) {
+    GObjectClass *gobject_class;
+    GtkWidgetClass *widget_class;
+    //GtkContainerClass *container_class;
+    
+    gobject_class = G_OBJECT_CLASS (klass);
+    widget_class = (GtkWidgetClass*) klass;
+    //container_class = GTK_CONTAINER_CLASS (klass);
+
+    //gobject_class->dispose = flashcard_widget_dispose; // gtkbutton.c:203
+
+    /**
+     * FlashcardWidget::score_assigned:
+     * @widget: the object that received the signal
+     *
+     * Emitted when flashcard gets assigned a score
+     */
+    fcwidget_signals[SCORE_ASSIGNED] = 
+        g_signal_new ("score_assigned",
+                      G_OBJECT_CLASS_TYPE (gobject_class),
+                      G_SIGNAL_RUN_FIRST | G_SIGNAL_ACTION,
+                      0, //G_STRUCT_OFFSET (FlashcardWidgetClass, score_assigned),
+                      NULL, NULL,
+                      NULL,
+                      G_TYPE_NONE, 0);
+
+    gtk_widget_class_set_css_name (widget_class, "flashcard_widget");
+}
+
+static void flashcard_widget_init(FlashcardWidget *fcwidget) {
+    gtk_orientable_set_orientation (GTK_ORIENTABLE (fcwidget),
+                                    GTK_ORIENTATION_VERTICAL);
+
+    fcwidget->flashcard = NULL;
+    fcwidget->obverse = gtk_label_new (NULL);
+    fcwidget->reverse = gtk_label_new (NULL);
+    fcwidget->image = gtk_image_new ();
+    fcwidget->rimage = gtk_image_new ();
+
+    gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->obverse, FALSE, FALSE, 0);
+    gtk_widget_show(fcwidget->obverse);
+    gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->image, FALSE, FALSE, 0);
+    gtk_widget_hide(fcwidget->image);
+    // separator
+    gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->reverse, FALSE, FALSE, 0);
+    gtk_widget_hide(fcwidget->reverse);
+    gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->rimage, FALSE, FALSE, 0);
+    gtk_widget_hide(fcwidget->reverse);
+    // separator
+
+    // hbox with timer and buttons
+    fcwidget->rev_butt = gtk_button_new_with_label ("Show Reverse");
+    gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->rev_butt, FALSE, FALSE, 0);
+    //g_signal_connect (fcwidget->rev_butt, "clicked", G_CALLBACK (assign_score),
+    g_signal_connect (fcwidget->rev_butt, "clicked",
+        G_CALLBACK (show_reverse), fcwidget);
+    gtk_widget_show(fcwidget->rev_butt);
+}
+
+GtkWidget* flashcard_widget_new(Flashcard *fc) {
+    GtkWidget* widget = g_object_new (TYPE_FLASHCARD_WIDGET, 0);
+    FlashcardWidget* fcwidget = FLASHCARD_WIDGET (widget);
+    flashcard_widget_set (fcwidget, fc);
+
+    return widget;
+}
+
+void flashcard_widget_free(FlashcardWidget *fcwidget) {
+    // gtk_widget_destroy ommited as GTK claims to remove all children
+    // of a container
+}
+
+void show_reverse(GtkWidget *widget, FlashcardWidget *fcwidget) {
+    if (fcwidget == NULL) return;
+    gtk_widget_hide (fcwidget->rev_butt);
+    //timer
+    //separator
+    gtk_widget_show (fcwidget->reverse);
+    // rimage
+
+    //@TEMP
+    g_signal_emit (fcwidget, fcwidget_signals[SCORE_ASSIGNED], 0);
+}
+
+void flashcard_widget_clear (FlashcardWidget *fcwidget) {
+    fcwidget->flashcard = NULL;
+    gtk_label_set_markup (GTK_LABEL (fcwidget->obverse), "");
+    gtk_label_set_markup (GTK_LABEL (fcwidget->reverse), "");
+    gtk_image_clear (GTK_IMAGE (fcwidget->image));
+    gtk_image_clear (GTK_IMAGE (fcwidget->rimage));
+
+    gtk_widget_show (fcwidget->rev_butt);
+    gtk_widget_hide (fcwidget->image);
+    gtk_widget_hide (fcwidget->reverse);
+    gtk_widget_hide (fcwidget->rimage);
+}
+
+void flashcard_widget_set (FlashcardWidget *fcwidget, Flashcard *fc) {
+    flashcard_widget_clear (fcwidget);
+    fcwidget->flashcard = fc;
+    
+    gtk_label_set_markup (GTK_LABEL (fcwidget->obverse), fc->obverse->str);
+    gtk_label_set_markup (GTK_LABEL (fcwidget->reverse), fc->reverse->str);
+
+    GString *filepath = get_filepath(fc->image->str);
+    if (*(filepath->str) != "") {
+        gtk_image_set_from_file (GTK_IMAGE (fcwidget->image), filepath->str);
+        gtk_widget_show(fcwidget->image);
+    }
+    g_string_free (filepath, TRUE);
+}
