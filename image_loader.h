@@ -17,24 +17,12 @@
 
 #include "gtk/gtk.h"
 #include "glib.h"
-#include "stdlib.h"
 
-#ifndef WINDOWS
+#include "dir_chooser.h"
 
-GString* get_filepath(gchar *filename) {
-    gchar *homedir = getenv("HOME");
-    GString *str = g_string_new("");
-    if (homedir == NULL) return str; 
-    // check if temp file exists
-    // check if targetfile exists
-    return str;
+gboolean get_filepath(GString *filepath, gchar *filename) {
+    if (get_homedir(filepath) == FALSE) return FALSE;
+    // @TODO check if temp file exists
+    g_string_append(filepath, filename);
+    return TRUE;
 }
-
-#else
-
-GString* get_filepath(GString *filename) {
-    GString* str = g_string_new("");
-    return str;
-}
-
-#endif

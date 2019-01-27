@@ -25,8 +25,8 @@ static void print_hello (GtkWidget *widget, gpointer data) {
 void main_test(GtkWidget *window) {
     flash.obverse = g_string_new ("test");
     flash.reverse = g_string_new ("reverse\ntest");
-    flash.image = g_string_new("");
-    flash.image = g_string_new("");
+    flash.image = g_string_new("test.jpg");
+    flash.rimage = g_string_new("rtest.jpg");
     
     flashcard_widget = flashcard_widget_new (&flash);
     gtk_container_add (GTK_CONTAINER (window), flashcard_widget);

@@ -19,6 +19,8 @@
 #include "image_loader.h"
 
 void show_reverse(GtkWidget *widget, FlashcardWidget *fcwidget);
+void answer_correct(GtkWidget *widget, FlashcardWidget *fcwidget);
+void answer_incorrect(GtkWidget *widget, FlashcardWidget *fcwidget);
 void flashcard_widget_clear(FlashcardWidget *fcwidget);
 
 enum {
@@ -80,13 +82,30 @@ static void flashcard_widget_init(FlashcardWidget *fcwidget) {
     gtk_widget_hide(fcwidget->reverse);
     // separator
 
-    // hbox with timer and buttons
+    fcwidget->action_bar = gtk_action_bar_new ();
     fcwidget->rev_butt = gtk_button_new_with_label ("Show Reverse");
-    gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->rev_butt, FALSE, FALSE, 0);
+    gtk_action_bar_pack_start(GTK_ACTION_BAR (fcwidget->action_bar),
+        fcwidget->rev_butt);
     //g_signal_connect (fcwidget->rev_butt, "clicked", G_CALLBACK (assign_score),
     g_signal_connect (fcwidget->rev_butt, "clicked",
         G_CALLBACK (show_reverse), fcwidget);
     gtk_widget_show(fcwidget->rev_butt);
+    fcwidget->cor_butt = gtk_button_new_with_label ("I knew this!");
+    fcwidget->wro_butt = gtk_button_new_with_label ("I was wrong");
+    g_signal_connect (fcwidget->cor_butt, "clicked",
+        G_CALLBACK (answer_correct), fcwidget);
+    g_signal_connect (fcwidget->wro_butt, "clicked",
+        G_CALLBACK (answer_incorrect), fcwidget);
+
+    gtk_widget_hide(fcwidget->cor_butt);
+    gtk_widget_hide(fcwidget->wro_butt);
+    gtk_action_bar_pack_start(GTK_ACTION_BAR (fcwidget->action_bar),
+        fcwidget->wro_butt);
+    gtk_action_bar_pack_start(GTK_ACTION_BAR (fcwidget->action_bar),
+        fcwidget->cor_butt);
+    gtk_box_pack_end(GTK_BOX (fcwidget), fcwidget->action_bar,
+        FALSE, FALSE, 0);
+    gtk_widget_show(fcwidget->action_bar);
 }
 
 GtkWidget* flashcard_widget_new(Flashcard *fc) {
@@ -109,9 +128,21 @@ void show_reverse(GtkWidget *widget, FlashcardWidget *fcwidget) {
     //timer
     //separator
     gtk_widget_show (fcwidget->reverse);
-    // rimage
+    GString *filepath = g_string_new ("");
+    if (get_filepath(filepath, fcwidget->flashcard->rimage->str) == TRUE) {
+        gtk_image_set_from_file (GTK_IMAGE (fcwidget->rimage), filepath->str);
+        gtk_widget_show(fcwidget->rimage);
+    }
+    g_string_free (filepath, TRUE);
+    gtk_widget_show (fcwidget->cor_butt);
+    gtk_widget_show (fcwidget->wro_butt);
+}
 
-    //@TEMP
+void answer_correct(GtkWidget *widget, FlashcardWidget *fcwidget) {
+    g_signal_emit (fcwidget, fcwidget_signals[SCORE_ASSIGNED], 0);
+}
+
+void answer_incorrect(GtkWidget *widget, FlashcardWidget *fcwidget) {
     g_signal_emit (fcwidget, fcwidget_signals[SCORE_ASSIGNED], 0);
 }
 
@@ -126,6 +157,8 @@ void flashcard_widget_clear (FlashcardWidget *fcwidget) {
     gtk_widget_hide (fcwidget->image);
     gtk_widget_hide (fcwidget->reverse);
     gtk_widget_hide (fcwidget->rimage);
+    gtk_widget_hide (fcwidget->cor_butt);
+    gtk_widget_hide (fcwidget->wro_butt);
 }
 
 void flashcard_widget_set (FlashcardWidget *fcwidget, Flashcard *fc) {
@@ -135,8 +168,8 @@ void flashcard_widget_set (FlashcardWidget *fcwidget, Flashcard *fc) {
     gtk_label_set_markup (GTK_LABEL (fcwidget->obverse), fc->obverse->str);
     gtk_label_set_markup (GTK_LABEL (fcwidget->reverse), fc->reverse->str);
 
-    GString *filepath = get_filepath(fc->image->str);
-    if (*(filepath->str) != "") {
+    GString *filepath = g_string_new("");
+    if (get_filepath(filepath, fc->image->str) == TRUE) {
         gtk_image_set_from_file (GTK_IMAGE (fcwidget->image), filepath->str);
         gtk_widget_show(fcwidget->image);
     }

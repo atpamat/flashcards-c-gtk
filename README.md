@@ -10,7 +10,7 @@ Building from Source
 
 ### Steps
 1. `$ make`
-1. `flashcards` will install to `bin` directory
+1. `flashcards` will install to `bin/` directory
 
 Usage
 -----

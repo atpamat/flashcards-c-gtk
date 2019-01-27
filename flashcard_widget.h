@@ -46,7 +46,10 @@ struct _FlashcardWidget {
     GtkWidget *reverse;
     GtkWidget *rimage;
 
+    GtkWidget *action_bar;
     GtkWidget *rev_butt;
+    GtkWidget *cor_butt;
+    GtkWidget *wro_butt;
 };
 
 struct _FlashcardWidgetClass {
