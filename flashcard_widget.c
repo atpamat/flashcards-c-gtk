@@ -129,7 +129,8 @@ void show_reverse(GtkWidget *widget, FlashcardWidget *fcwidget) {
     //separator
     gtk_widget_show (fcwidget->reverse);
     GString *filepath = g_string_new ("");
-    if (get_filepath(filepath, fcwidget->flashcard->rimage->str) == TRUE) {
+    if (fcwidget->flashcard->image_flags & HAS_REVERSE_IMAGE &&
+        get_filepath(filepath, fcwidget->flashcard->rimage->str) == TRUE) {
         gtk_image_set_from_file (GTK_IMAGE (fcwidget->rimage), filepath->str);
         gtk_widget_show(fcwidget->rimage);
     }
@@ -169,7 +170,8 @@ void flashcard_widget_set (FlashcardWidget *fcwidget, Flashcard *fc) {
     gtk_label_set_markup (GTK_LABEL (fcwidget->reverse), fc->reverse->str);
 
     GString *filepath = g_string_new("");
-    if (get_filepath(filepath, fc->image->str) == TRUE) {
+    if (fc->image_flags & HAS_FRONT_IMAGE &&
+        get_filepath(filepath, fc->image->str) == TRUE) {
         gtk_image_set_from_file (GTK_IMAGE (fcwidget->image), filepath->str);
         gtk_widget_show(fcwidget->image);
     }

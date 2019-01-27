@@ -27,15 +27,16 @@ void main_test(GtkWidget *window) {
     flash.reverse = g_string_new ("reverse\ntest");
     flash.image = g_string_new("test.jpg");
     flash.rimage = g_string_new("rtest.jpg");
+    flash.image_flags = HAS_REVERSE_IMAGE;
     
     flashcard_widget = flashcard_widget_new (&flash);
     gtk_container_add (GTK_CONTAINER (window), flashcard_widget);
     g_signal_connect (flashcard_widget, "score_assigned",
         G_CALLBACK (print_hello), NULL);
     gtk_widget_show (flashcard_widget);
+
   button_box = gtk_button_box_new (GTK_ORIENTATION_HORIZONTAL);
   gtk_container_add (GTK_CONTAINER (window), button_box);
-
   button = gtk_button_new_with_label ("Hello World");
   g_signal_connect (button, "clicked", G_CALLBACK (print_hello), NULL);
   g_signal_connect_swapped (button, "clicked", G_CALLBACK (gtk_widget_destroy),

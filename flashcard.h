@@ -18,6 +18,9 @@
 #ifndef FLASHCARD_H
 #define FLASHCARD_H
 
+#define HAS_FRONT_IMAGE 0x1
+#define HAS_REVERSE_IMAGE 0x2
+
 #include "gtk/gtk.h"
 #include "glib.h" //GString
 
@@ -26,6 +29,7 @@ typedef struct _Flashcard Flashcard;
 struct _Flashcard {
     guint id;
     gint retention;
+    guint image_flags;
     GString *obverse, *reverse;
     GString *image, *rimage; // not really GtkImage
 };
