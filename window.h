@@ -24,6 +24,7 @@
 #include "flashcard.h"
 GtkWidget *main_window, *button, *button_box;
 GtkWidget *flashcard_widget;
+GtkWidget *quiz;
 Flashcard flash;
 
 /** \brief Main window widget

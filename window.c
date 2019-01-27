@@ -17,6 +17,7 @@
 
 #include "window.h"
 #include "flashcard_widget.h"
+#include "quiz.h"
 
 //@TEMP
 static void print_hello (GtkWidget *widget, gpointer data) {
@@ -30,8 +31,9 @@ void main_test(GtkWidget *window) {
     flash.image_flags = HAS_REVERSE_IMAGE;
     
     flashcard_widget = flashcard_widget_new (&flash);
-    gtk_container_add (GTK_CONTAINER (window), flashcard_widget);
-    g_signal_connect (flashcard_widget, "score_assigned",
+    quiz = quiz_new (NULL);
+    gtk_container_add (GTK_CONTAINER (window), quiz);
+    g_signal_connect (quiz, "quiz_finished",
         G_CALLBACK (print_hello), NULL);
     gtk_widget_show (flashcard_widget);
 

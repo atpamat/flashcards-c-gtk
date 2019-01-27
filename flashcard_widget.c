@@ -168,6 +168,7 @@ void flashcard_widget_clear (FlashcardWidget *fcwidget) {
 
 void flashcard_widget_set (FlashcardWidget *fcwidget, Flashcard *fc) {
     flashcard_widget_clear (fcwidget);
+    if (fc == NULL) return;
     fcwidget->flashcard = fc;
     
     gtk_label_set_markup (GTK_LABEL (fcwidget->obverse), fc->obverse->str);
