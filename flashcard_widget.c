@@ -71,16 +71,19 @@ static void flashcard_widget_init(FlashcardWidget *fcwidget) {
     fcwidget->image = gtk_image_new ();
     fcwidget->rimage = gtk_image_new ();
 
+    fcwidget->separator = gtk_separator_new (GTK_ORIENTATION_HORIZONTAL);
+
     gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->obverse, FALSE, FALSE, 0);
     gtk_widget_show(fcwidget->obverse);
     gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->image, FALSE, FALSE, 0);
     gtk_widget_hide(fcwidget->image);
-    // separator
+    gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->separator,
+        FALSE, FALSE, 0);
+    gtk_widget_hide(fcwidget->separator);
     gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->reverse, FALSE, FALSE, 0);
     gtk_widget_hide(fcwidget->reverse);
     gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->rimage, FALSE, FALSE, 0);
     gtk_widget_hide(fcwidget->reverse);
-    // separator
 
     fcwidget->action_bar = gtk_action_bar_new ();
     fcwidget->rev_butt = gtk_button_new_with_label ("Show Reverse");
@@ -126,7 +129,7 @@ void show_reverse(GtkWidget *widget, FlashcardWidget *fcwidget) {
     if (fcwidget == NULL) return;
     gtk_widget_hide (fcwidget->rev_butt);
     //timer
-    //separator
+    gtk_widget_show (fcwidget->separator);
     gtk_widget_show (fcwidget->reverse);
     GString *filepath = g_string_new ("");
     if (fcwidget->flashcard->image_flags & HAS_REVERSE_IMAGE &&
@@ -160,6 +163,7 @@ void flashcard_widget_clear (FlashcardWidget *fcwidget) {
     gtk_widget_hide (fcwidget->rimage);
     gtk_widget_hide (fcwidget->cor_butt);
     gtk_widget_hide (fcwidget->wro_butt);
+    gtk_widget_hide (fcwidget->separator);
 }
 
 void flashcard_widget_set (FlashcardWidget *fcwidget, Flashcard *fc) {
