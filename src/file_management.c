@@ -1,0 +1,49 @@
+/*  Flashcards application
+    Copyright (C) 2019 Paweł Matuszewski
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+#include "glib.h"
+
+gchar *home_dir;
+gboolean home_dir_exists = FALSE;
+//gchar *tmp_dir;
+
+void file_management_setup() {
+    home_dir = g_strconcat(g_get_home_dir(), "/.flashcardsi308/", NULL);
+    home_dir_exists = g_file_test (home_dir, G_FILE_TEST_IS_DIR);
+    if (!home_dir_exists) {
+        g_mkdir(home_dir, 0700);
+        home_dir_exists = g_file_test (home_dir, G_FILE_TEST_IS_DIR);
+    }
+    //GError *error;
+    //tmp_dir = g_dir_make_tmp (NULL, &error);
+}
+
+gboolean get_filepath(GString *filepath, gchar *filename) {
+    if (!home_dir_exists) return FALSE;
+    g_string_assign (filepath, home_dir);
+    g_string_append (filepath, filename);
+    return g_file_test (filepath->str, G_FILE_TEST_IS_REGULAR);
+}
+
+gboolean copy_file(GString *filepath, gchar *src, gchar *tar) {
+    return FALSE;
+}
+
+gboolean create_file(GString *filepath, gchar *filename) {
+    if (get_filepath(filepath, filename)) return 1; //file already exists
+    return 2; // @TODO create file
+}

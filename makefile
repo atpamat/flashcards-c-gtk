@@ -1,5 +1,6 @@
 CC=gcc
 BINDIR=bin
+SRCDIR=src
 RELEASEFLAGS= #-Wall -Wextra -Werror
 CFLAGS= -std=c11 $(RELEASEFLAGS) $(shell pkg-config --cflags gtk+-3.0) -I$(BINDIR)
 #CFLAGS= -std=c11 -Wall -Wextra -Werror $(shell pkg-config --cflags gtk+-3.0) -I$(BINDIR)
@@ -10,7 +11,7 @@ LDFLAGS= -lm
 DEPS = flashcard.h flashcard_widget.h window.h topic_group.h quiz.h\
        config.h file_management.h \
        priority_queue.h random_chooser.h
-#DEPS = $(patsubst %,$(BINDIR)/%,$(_DEPS))
+DEPS = $(patsubst %,$(SRCDIR)/%,$(_DEPS))
 
 _OBJ = flashcard.o flashcard_widget.o window.o topic_group.o quiz.o\
         config.o file_management.o \
@@ -20,7 +21,7 @@ OBJ = $(patsubst %,$(BINDIR)/%,$(_OBJ))
 $(BINDIR)/flashcards: $(OBJ)
 	$(CC) -o $@ $^ $(CFLAGS) $(LDLIBS) $(LDFLAGS)
 
-$(BINDIR)/%.o: %.c $(DEPS)
+$(BINDIR)/%.o: $(SRCDIR)/%.c $(DEPS)
 	$(CC) -c -o $@ $< $(CFLAGS) $(LDLIBS)
 
 .PHONY: clean

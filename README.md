@@ -9,7 +9,8 @@ Building from Source
 + sqlite3
 
 ### Steps
-1. `$ make`
+1. Install necessary dependencies
+1. run `$ make`
 1. `flashcards` will install to `bin/` directory
 
 Usage
