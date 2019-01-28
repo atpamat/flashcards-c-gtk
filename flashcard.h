@@ -34,4 +34,11 @@ struct _Flashcard {
     GString *image, *rimage; // not really GtkImage
 };
 
+Flashcard *flashcard_new(void);
+void flashcard_set_sides(Flashcard *flash, gchar *ob, gchar *rev);
+void flashcard_set_image(Flashcard *flash, gchar *path);
+void flashcard_remove_image(Flashcard *flash);
+void flashcard_set_rimage(Flashcard *flash, gchar *path);
+void flashcard_remove_rimage(Flashcard *flash);
+
 #endif //FLASHCARD_H

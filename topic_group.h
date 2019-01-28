@@ -26,6 +26,7 @@ typedef struct _TopicGroup TopicGroup;
 struct _TopicGroup {
     GTree *flashcards;
     gint id;
+    guint size;
     GString *name;
     GString *desc;
 };

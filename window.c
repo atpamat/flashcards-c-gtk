@@ -18,24 +18,28 @@
 #include "window.h"
 #include "flashcard_widget.h"
 #include "quiz.h"
+#include "topic_group.h"
 
 //@TEMP
 static void print_hello (GtkWidget *widget, gpointer data) {
   g_print ("Hello World\n");
 }
 void main_test(GtkWidget *window) {
-    flash.obverse = g_string_new ("test");
-    flash.reverse = g_string_new ("reverse\ntest");
-    flash.image = g_string_new("test.jpg");
-    flash.rimage = g_string_new("rtest.jpg");
-    flash.image_flags = HAS_REVERSE_IMAGE;
+    tg = topic_group_new();
+    flash = flashcard_new();
+    flashcard_set_sides(flash, "test", "reverse\ntest");
+    flashcard_set_rimage(flash, "rtest.jpg");
+    topic_group_add_flashcard(tg, flash);
+    flash = flashcard_new();
+    flashcard_set_sides(flash, "test2", "reverse second\ntest");
+    flashcard_set_image(flash, "rtest.jpg");
+    topic_group_add_flashcard(tg, flash);
     
-    flashcard_widget = flashcard_widget_new (&flash);
-    quiz = quiz_new (NULL);
+    quiz = quiz_new (tg);
     gtk_container_add (GTK_CONTAINER (window), quiz);
     g_signal_connect (quiz, "quiz_finished",
         G_CALLBACK (print_hello), NULL);
-    gtk_widget_show (flashcard_widget);
+    gtk_widget_show (quiz);
 
   button_box = gtk_button_box_new (GTK_ORIENTATION_HORIZONTAL);
   gtk_container_add (GTK_CONTAINER (window), button_box);

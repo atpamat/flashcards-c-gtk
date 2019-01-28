@@ -18,6 +18,7 @@
 #include "quiz.h"
 
 void finish_quiz(GtkWidget *widget, Quiz *quiz);
+void add_flashcard_to_random_pool(Flashcard *f, gpointer data);
 
 enum {
     QUIZ_FINISHED,
@@ -60,6 +61,7 @@ static void quiz_init(Quiz *quiz) {
     quiz->topic_group = NULL;
     quiz->name = g_string_new ("");
     quiz->current_fc = NULL;
+    quiz->random_pool = NULL;
 
     quiz->flashcard_widget = flashcard_widget_new (NULL);
     quiz->header_bar = gtk_header_bar_new ();
@@ -86,10 +88,26 @@ GtkWidget* quiz_new (TopicGroup *tg) {
     return widget;
 }
 
+void quiz_free (Quiz *quiz) {
+    random_chooser_free(quiz->random_pool);
+    g_string_free (quiz->name, TRUE);
+    gtk_widget_destroy (GTK_WIDGET (quiz));
+}
+
 void finish_quiz (GtkWidget *widget, Quiz *quiz) {
     g_signal_emit (quiz, quiz_signals[QUIZ_FINISHED], 0);
 }
 
+void add_flashcard_to_random_pool(Flashcard *f, gpointer data) {
+    Quiz *quiz = (Quiz*)data;
+    random_chooser_insert(quiz->random_pool, f->retention, f);
+}
+
 void quiz_set_group (Quiz *quiz, TopicGroup *tg) {
-    flashcard_widget_set (quiz->flashcard_widget, NULL);
+    if (tg == NULL) return;
+    quiz->random_pool = random_chooser_init (tg->size);
+    for_flashcard_in_topic_group (tg, &add_flashcard_to_random_pool, quiz);
+    quiz->current_fc = random_chooser_get(quiz->random_pool);
+    flashcard_widget_set (FLASHCARD_WIDGET (quiz->flashcard_widget),
+        quiz->current_fc);
 }

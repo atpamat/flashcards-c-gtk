@@ -25,6 +25,7 @@
 #include "topic_group.h"
 #include "flashcard.h"
 #include "flashcard_widget.h"
+#include "random_chooser.h"
 
 G_BEGIN_DECLS
 
@@ -44,6 +45,7 @@ struct _Quiz {
     TopicGroup *topic_group;
     GString *name;
     Flashcard *current_fc;
+    RandomChooser *random_pool;
 
     GtkWidget *flashcard_widget;
     GtkWidget *header_bar;

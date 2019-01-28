@@ -22,10 +22,12 @@
 
 // @TEMP
 #include "flashcard.h"
+#include "topic_group.h"
 GtkWidget *main_window, *button, *button_box;
 GtkWidget *flashcard_widget;
 GtkWidget *quiz;
-Flashcard flash;
+TopicGroup *tg;
+Flashcard *flash;
 
 /** \brief Main window widget
  */

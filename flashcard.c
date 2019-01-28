@@ -20,3 +20,44 @@
 
 #include "flashcard.h"
 
+guint flashcard_new_id();
+
+Flashcard *flashcard_new() {
+    Flashcard *flash = g_new(Flashcard, 1);
+    flash->id = flashcard_new_id();
+    flash->obverse = g_string_new ("");
+    flash->reverse = g_string_new ("");
+    flash->image = g_string_new ("");
+    flash->rimage = g_string_new ("");
+    flash->image_flags = 0;
+    flash->retention = 20;
+    return flash;
+}
+
+void flashcard_set_sides(Flashcard *flash, gchar *ob, gchar *rev) {
+    g_string_assign(flash->obverse, ob);
+    g_string_assign(flash->reverse, rev);
+}
+
+void flashcard_set_image(Flashcard *flash, gchar *path) {
+    g_string_assign(flash->image, path);
+    flash->image_flags |= HAS_FRONT_IMAGE;
+}
+
+void flashcard_set_rimage(Flashcard *flash, gchar *path) {
+    g_string_assign(flash->rimage, path);
+    flash->image_flags |= HAS_REVERSE_IMAGE;
+}
+
+void flashcard_remove_image(Flashcard *flash) {
+    flash->image_flags &= ~HAS_FRONT_IMAGE;
+}
+
+void flashcard_remove_rimage(Flashcard *flash) {
+    flash->image_flags &= ~HAS_REVERSE_IMAGE;
+}
+
+guint flashcard_new_id() {
+    static guint last_id = 0;
+    return ++last_id;
+}
