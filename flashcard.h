@@ -41,5 +41,6 @@ void flashcard_remove_image(Flashcard *flash);
 void flashcard_set_rimage(Flashcard *flash, gchar *path);
 void flashcard_remove_rimage(Flashcard *flash);
 void flashcard_change_score(Flashcard *flash, gint score_change);
+void flashcard_set_score(Flashcard *flash, gint score);
 
 #endif //FLASHCARD_H

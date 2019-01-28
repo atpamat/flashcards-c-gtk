@@ -17,6 +17,7 @@
 
 #include "gtk/gtk.h"
 #include "window.h"
+#include "file_management.h"
 
 void destroy (GtkWidget *widget, gpointer *data)
 {
@@ -25,6 +26,7 @@ void destroy (GtkWidget *widget, gpointer *data)
 }
 
 static void activate (GtkApplication* app, gpointer user_data) {
+    file_management_setup();
     GtkWidget *window;
 
     window = gtk_application_window_new (app);

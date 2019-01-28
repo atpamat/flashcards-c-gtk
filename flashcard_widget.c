@@ -16,7 +16,7 @@
 */
 
 #include "flashcard_widget.h"
-#include "image_loader.h"
+#include "file_management.h"
 
 void show_reverse(GtkWidget *widget, FlashcardWidget *fcwidget);
 void answer_result(FlashcardWidget *fcwidget, gint score);

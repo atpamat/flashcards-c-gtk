@@ -19,8 +19,7 @@
 #include "glib.h"
 
 #include "flashcard.h"
-
-guint flashcard_new_id();
+#include "config.h"
 
 Flashcard *flashcard_new() {
     Flashcard *flash = g_new(Flashcard, 1);
@@ -30,7 +29,7 @@ Flashcard *flashcard_new() {
     flash->image = g_string_new ("");
     flash->rimage = g_string_new ("");
     flash->image_flags = 0;
-    flash->retention = 20;
+    flash->retention = 0;
     return flash;
 }
 
@@ -63,7 +62,6 @@ void flashcard_change_score(Flashcard *flash, gint score_change) {
     if (flash->retention < -50) flash->retention = -50;
 }
 
-guint flashcard_new_id() {
-    static guint last_id = 0;
-    return ++last_id;
+void flashcard_set_score(Flashcard *flash, gint score) {
+    flash->retention = score;
 }

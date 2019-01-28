@@ -16,9 +16,9 @@
 */
 
 #include "topic_group.h"
+#include "config.h"
 
 gint flashcards_compare_by_id(gconstpointer a, gconstpointer b);
-guint topic_group_new_id();
 gboolean topic_group_traverse(gpointer key, gpointer value, gpointer data);
 
 /* FlashcardTraversal
@@ -90,15 +90,6 @@ gboolean topic_group_traverse(gpointer key, gpointer value, gpointer data) {
     FlashcardTraversal *ft = (FlashcardTraversal*)data;
     ft->f(value, ft->data);
     return FALSE;
-}
-
-guint topic_group_new_id() {
-    // add some function outside of topic group that will
-    // manage ids for all groups and also determine which
-    // id was last used in database
-    static guint last_used_id = 0;
-
-    return ++last_used_id;
 }
 
 gint flashcards_compare_by_id(gconstpointer a, gconstpointer b) {
