@@ -46,6 +46,8 @@ struct _Quiz {
     GString *name;
     Flashcard *current_fc;
     RandomChooser *random_pool;
+    guint answered;
+    guint questions_count;
 
     GtkWidget *flashcard_widget;
     GtkWidget *header_bar;
@@ -57,7 +59,8 @@ struct _QuizClass {
 };
 
 GType           quiz_get_type(void) G_GNUC_CONST;
-GtkWidget*      quiz_new        (TopicGroup     *tg);
+GtkWidget*      quiz_new        (TopicGroup     *tg,
+                                 guint          questions_count);
 
 void            quiz_set_group  (Quiz           *quiz,
                                  TopicGroup     *tg);

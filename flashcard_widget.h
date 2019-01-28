@@ -40,6 +40,7 @@ struct _FlashcardWidget {
     GtkBox parent_instance;
 
     Flashcard *flashcard;
+    gint score_assigned;
 
     GtkWidget *obverse;
     GtkWidget *image;

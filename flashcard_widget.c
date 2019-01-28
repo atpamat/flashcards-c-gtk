@@ -19,6 +19,7 @@
 #include "image_loader.h"
 
 void show_reverse(GtkWidget *widget, FlashcardWidget *fcwidget);
+void answer_result(FlashcardWidget *fcwidget, gint score);
 void answer_correct(GtkWidget *widget, FlashcardWidget *fcwidget);
 void answer_incorrect(GtkWidget *widget, FlashcardWidget *fcwidget);
 void flashcard_widget_clear(FlashcardWidget *fcwidget);
@@ -142,12 +143,18 @@ void show_reverse(GtkWidget *widget, FlashcardWidget *fcwidget) {
     gtk_widget_show (fcwidget->wro_butt);
 }
 
-void answer_correct(GtkWidget *widget, FlashcardWidget *fcwidget) {
+void answer_result(FlashcardWidget *fcwidget, gint score) {
+    fcwidget->score_assigned = score;
+    flashcard_change_score(fcwidget->flashcard, score);
     g_signal_emit (fcwidget, fcwidget_signals[SCORE_ASSIGNED], 0);
 }
 
+void answer_correct(GtkWidget *widget, FlashcardWidget *fcwidget) {
+    answer_result (fcwidget, 10); // add timer and speed bonus
+}
+
 void answer_incorrect(GtkWidget *widget, FlashcardWidget *fcwidget) {
-    g_signal_emit (fcwidget, fcwidget_signals[SCORE_ASSIGNED], 0);
+    answer_result (fcwidget, -20);
 }
 
 void flashcard_widget_clear (FlashcardWidget *fcwidget) {
@@ -170,6 +177,7 @@ void flashcard_widget_set (FlashcardWidget *fcwidget, Flashcard *fc) {
     flashcard_widget_clear (fcwidget);
     if (fc == NULL) return;
     fcwidget->flashcard = fc;
+    fcwidget->score_assigned = 0;
     
     gtk_label_set_markup (GTK_LABEL (fcwidget->obverse), fc->obverse->str);
     gtk_label_set_markup (GTK_LABEL (fcwidget->reverse), fc->reverse->str);

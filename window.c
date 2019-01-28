@@ -35,7 +35,7 @@ void main_test(GtkWidget *window) {
     flashcard_set_image(flash, "rtest.jpg");
     topic_group_add_flashcard(tg, flash);
     
-    quiz = quiz_new (tg);
+    quiz = quiz_new (tg, 5);
     gtk_container_add (GTK_CONTAINER (window), quiz);
     g_signal_connect (quiz, "quiz_finished",
         G_CALLBACK (print_hello), NULL);

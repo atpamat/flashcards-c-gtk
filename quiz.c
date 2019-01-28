@@ -15,10 +15,16 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+// @TODO readd flashcard after answering it with slightly increased retention
+// so it doesn't instantly get selected
+
 #include "quiz.h"
 
 void finish_quiz(GtkWidget *widget, Quiz *quiz);
+void quiz_ended (Quiz *quiz);
+void flashcard_scored (GtkWidget *widget, Quiz *quiz);
 void add_flashcard_to_random_pool(Flashcard *f, gpointer data);
+void quiz_set_current_flashcard (Quiz *q, Flashcard *f);
 
 enum {
     QUIZ_FINISHED,
@@ -75,15 +81,17 @@ static void quiz_init(Quiz *quiz) {
     gtk_widget_hide (quiz->finish_button);
 
     g_signal_connect (quiz->flashcard_widget, "score_assigned",
-        G_CALLBACK (finish_quiz), quiz);
+        G_CALLBACK (flashcard_scored), quiz);
     g_signal_connect (quiz->finish_button, "clicked",
         G_CALLBACK (finish_quiz), quiz);
 }
 
-GtkWidget* quiz_new (TopicGroup *tg) {
+GtkWidget* quiz_new (TopicGroup *tg, guint questions_count) {
     GtkWidget *widget = g_object_new (TYPE_QUIZ, 0);
     Quiz *quiz = QUIZ (widget);
     quiz_set_group (quiz, tg);
+    quiz->questions_count = questions_count;
+    quiz->answered = 0;
     
     return widget;
 }
@@ -98,16 +106,38 @@ void finish_quiz (GtkWidget *widget, Quiz *quiz) {
     g_signal_emit (quiz, quiz_signals[QUIZ_FINISHED], 0);
 }
 
+void quiz_ended (Quiz *quiz) {
+    gtk_widget_hide (GTK_WIDGET (quiz->flashcard_widget));
+    // @TODO add stats entry to TopicGroup
+    // @TODO add label with score 
+    gtk_widget_show (GTK_WIDGET (quiz->finish_button));
+}
+
+void flashcard_scored (GtkWidget *widget, Quiz *quiz) {
+    Flashcard *f = FLASHCARD_WIDGET (quiz->flashcard_widget)->flashcard;
+    gint retention_key =
+        FLASHCARD_WIDGET (quiz->flashcard_widget)->score_assigned;
+    retention_key = f->retention + 15;
+    random_chooser_insert(quiz->random_pool, retention_key, f);
+
+    quiz_set_current_flashcard(quiz, random_chooser_get(quiz->random_pool));
+    if (++quiz->answered >= quiz->questions_count)
+        quiz_ended(quiz);
+}
+
 void add_flashcard_to_random_pool(Flashcard *f, gpointer data) {
     Quiz *quiz = (Quiz*)data;
     random_chooser_insert(quiz->random_pool, f->retention, f);
+}
+
+void quiz_set_current_flashcard (Quiz *q, Flashcard *f) {
+    q->current_fc = f;
+    flashcard_widget_set (FLASHCARD_WIDGET (q->flashcard_widget), f);
 }
 
 void quiz_set_group (Quiz *quiz, TopicGroup *tg) {
     if (tg == NULL) return;
     quiz->random_pool = random_chooser_init (tg->size);
     for_flashcard_in_topic_group (tg, &add_flashcard_to_random_pool, quiz);
-    quiz->current_fc = random_chooser_get(quiz->random_pool);
-    flashcard_widget_set (FLASHCARD_WIDGET (quiz->flashcard_widget),
-        quiz->current_fc);
+    quiz_set_current_flashcard(quiz, random_chooser_get(quiz->random_pool));
 }

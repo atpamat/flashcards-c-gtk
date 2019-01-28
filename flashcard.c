@@ -57,6 +57,12 @@ void flashcard_remove_rimage(Flashcard *flash) {
     flash->image_flags &= ~HAS_REVERSE_IMAGE;
 }
 
+void flashcard_change_score(Flashcard *flash, gint score_change) {
+    flash->retention += score_change;
+    if (flash->retention > 100) flash->retention = 100;
+    if (flash->retention < -50) flash->retention = -50;
+}
+
 guint flashcard_new_id() {
     static guint last_id = 0;
     return ++last_id;

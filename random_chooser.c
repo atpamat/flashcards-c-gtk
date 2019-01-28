@@ -44,7 +44,7 @@ gpointer random_chooser_get (RandomChooser *rc) {
     }
     guint rndm = g_rand_int_range (grand, 0, rc->size);
     gpointer value = POOL(rndm)->data;
-    POOL(rndm)->data = POOL(rc->size--)->data;
+    POOL(rndm)->data = POOL(--rc->size)->data;
     return value;
 }
 
