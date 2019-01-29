@@ -22,7 +22,9 @@
 
 void file_management_setup();
 gboolean get_filepath(GString *filepath, gchar *filename);
+gchar* get_filepath_no_check(gchar *filename);
 gboolean copy_file(GString *filepath, gchar *src, gchar *dst);
 gboolean create_file(GString *filepath, gchar *filename);
+void remove_file(gchar *filename);
 
 #endif // FILE_MANAGEMENT_H

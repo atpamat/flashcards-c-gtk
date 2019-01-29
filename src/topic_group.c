@@ -38,8 +38,12 @@ typedef struct _FlashcardTraversal {
  * \return TopicGroup
  */
 TopicGroup* topic_group_new() {
+    return topic_group_new_with_id (topic_group_new_id());
+}
+
+TopicGroup* topic_group_new_with_id (guint id) {
     TopicGroup *t = g_new(TopicGroup, 1);
-    t->id = topic_group_new_id(); 
+    t->id = id; 
     t->flashcards = g_tree_new (&flashcards_compare_by_id);
     t->size = 0;
     return t;
@@ -53,12 +57,12 @@ void topic_group_destory (TopicGroup *t) {
     g_free (t);
 }
 
-void topic_group_set_name (TopicGroup *t, GString *s) {
-    t->name = g_string_new (s->str);
+void topic_group_set_name (TopicGroup *t, const gchar *s) {
+    t->name = g_string_new (s);
 }
 
-void topic_grou_set_description (TopicGroup *t, GString *s) {
-    t->desc = g_string_new (s->str);
+void topic_group_set_description (TopicGroup *t, const gchar *s) {
+    t->desc = g_string_new (s);
 }
 
 void topic_group_add_flashcard (TopicGroup *t, Flashcard *f) {

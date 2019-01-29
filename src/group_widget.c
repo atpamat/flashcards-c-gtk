@@ -26,6 +26,7 @@ void group_widget_flashcard_edited( FlashcardEdit *fe, GroupWidget *gw);
 void group_widget_create_flashcard (GtkWidget *widget, GroupWidget *gw);
 void group_widget_take_quiz (GtkWidget *widget, GroupWidget *gw);
 void group_widget_finish_quiz (GtkWidget *widget, GroupWidget *gw);
+void group_widget_exit (GtkWidget *widget, GroupWidget *gw);
 
 enum {
     WIDGET_EXIT,
@@ -43,6 +44,15 @@ static void group_widget_class_init(GroupWidgetClass *klass) {
     gobject_class = G_OBJECT_CLASS (klass);
     widget_class = (GtkWidgetClass*) klass;
 
+    group_widget_signals[WIDGET_EXIT] =
+        g_signal_new ("group_closed",
+                      G_OBJECT_CLASS_TYPE (gobject_class),
+                      G_SIGNAL_RUN_FIRST | G_SIGNAL_ACTION,
+                      0,
+                      NULL, NULL,
+                      NULL,
+                      G_TYPE_NONE, 0);
+
     gtk_widget_class_set_css_name (widget_class, "group_widget");
 }
 
@@ -55,6 +65,9 @@ static void group_widget_init(GroupWidget *gw) {
     gw->header_bar = gtk_header_bar_new ();
     gtk_box_pack_start (GTK_BOX (gw), gw->header_bar, FALSE, FALSE, 0);
     gtk_widget_show (gw->header_bar);
+    gw->exit_butt = gtk_button_new_with_label ("X");
+    gtk_header_bar_pack_end (GTK_HEADER_BAR (gw->header_bar), gw->exit_butt);
+    gtk_widget_show (gw->exit_butt);
     gw->add_butt = gtk_button_new_with_label ("+");
     gtk_header_bar_pack_end (GTK_HEADER_BAR (gw->header_bar), gw->add_butt);
     gtk_widget_show (gw->add_butt);
@@ -77,6 +90,8 @@ static void group_widget_init(GroupWidget *gw) {
     gtk_widget_set_vexpand (GTK_WIDGET(gw->scrollbox), TRUE);
     gtk_widget_show (gw->scrollbox);
 
+    g_signal_connect (gw->exit_butt, "clicked",
+        G_CALLBACK(group_widget_exit), gw);
     g_signal_connect (gw->add_butt, "clicked",
         G_CALLBACK(group_widget_create_flashcard), gw);
     g_signal_connect (gw->quiz_butt, "clicked",
@@ -138,4 +153,9 @@ void group_widget_finish_quiz (GtkWidget *widget, GroupWidget *gw) {
     gtk_widget_show (gw->header_bar);
     gtk_widget_show (gw->scrollbox);
     gtk_widget_destroy (widget);
+    // update all flashcards
+}
+
+void group_widget_exit (GtkWidget *widget, GroupWidget *gw) {
+    g_signal_emit (gw, group_widget_signals[WIDGET_EXIT], 0);
 }

@@ -19,6 +19,7 @@
 #define WINDOW_H
 
 #include "gtk/gtk.h"
+#include "glib.h"
 
 // @TEMP
 #include "flashcard.h"
@@ -27,6 +28,7 @@ GtkWidget *main_window, *button, *button_box;
 GtkWidget *flashcard_group;
 GtkWidget *quiz;
 TopicGroup *tg;
+GTree *topic_tree;
 Flashcard *flash;
 
 /** \brief Main window widget

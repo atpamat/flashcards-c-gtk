@@ -35,10 +35,11 @@ struct _Flashcard {
 };
 
 Flashcard *flashcard_new(void);
-void flashcard_set_sides(Flashcard *flash, gchar *ob, gchar *rev);
-void flashcard_set_image(Flashcard *flash, gchar *path);
+Flashcard *flashcard_new_with_id(guint id);
+void flashcard_set_sides(Flashcard *flash, const gchar *ob, const gchar *rev);
+void flashcard_set_image(Flashcard *flash, const gchar *path);
 void flashcard_remove_image(Flashcard *flash);
-void flashcard_set_rimage(Flashcard *flash, gchar *path);
+void flashcard_set_rimage(Flashcard *flash, const gchar *path);
 void flashcard_remove_rimage(Flashcard *flash);
 void flashcard_change_score(Flashcard *flash, gint score_change);
 void flashcard_set_score(Flashcard *flash, gint score);

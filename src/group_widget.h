@@ -44,6 +44,7 @@ struct _GroupWidget {
     GtkWidget *scrollbox;
     GtkWidget *add_butt;
     GtkWidget *quiz_butt;
+    GtkWidget *exit_butt;
 };
 
 struct _GroupWidgetClass {

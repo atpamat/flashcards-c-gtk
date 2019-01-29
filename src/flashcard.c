@@ -21,9 +21,9 @@
 #include "flashcard.h"
 #include "config.h"
 
-Flashcard *flashcard_new() {
+Flashcard *flashcard_new_with_id(guint id) {
     Flashcard *flash = g_new(Flashcard, 1);
-    flash->id = flashcard_new_id();
+    flash->id = id;
     flash->obverse = g_string_new ("");
     flash->reverse = g_string_new ("");
     flash->image = g_string_new ("");
@@ -33,17 +33,21 @@ Flashcard *flashcard_new() {
     return flash;
 }
 
-void flashcard_set_sides(Flashcard *flash, gchar *ob, gchar *rev) {
+Flashcard *flashcard_new() {
+    return flashcard_new_with_id(flashcard_new_id());
+}
+
+void flashcard_set_sides(Flashcard *flash, const gchar *ob, const gchar *rev) {
     g_string_assign(flash->obverse, ob);
     g_string_assign(flash->reverse, rev);
 }
 
-void flashcard_set_image(Flashcard *flash, gchar *path) {
+void flashcard_set_image(Flashcard *flash, const gchar *path) {
     g_string_assign(flash->image, path);
     flash->image_flags |= HAS_FRONT_IMAGE;
 }
 
-void flashcard_set_rimage(Flashcard *flash, gchar *path) {
+void flashcard_set_rimage(Flashcard *flash, const gchar *path) {
     g_string_assign(flash->rimage, path);
     flash->image_flags |= HAS_REVERSE_IMAGE;
 }

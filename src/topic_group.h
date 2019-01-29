@@ -32,11 +32,12 @@ struct _TopicGroup {
 };
 
 TopicGroup* topic_group_new                 ();
+TopicGroup* topic_group_new_with_id         (guint id);
 void topic_group_destroy                    (TopicGroup *t);
 void topic_group_set_name                   (TopicGroup *t,
-                                             GString    *s);
+                                             const gchar      *s);
 void topic_group_set_description            (TopicGroup *t,
-                                             GString    *s);
+                                             const gchar      *s);
 void topic_group_add_flashcard              (TopicGroup *t,
                                              Flashcard  *f);
 void topic_group_remove_flashcard           (TopicGroup *t,

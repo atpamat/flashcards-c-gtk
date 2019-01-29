@@ -20,14 +20,24 @@
 #include "quiz.h"
 #include "topic_group.h"
 #include "group_widget.h"
+#include "database.h"
 
 //@TEMP
-static void print_hello (GtkWidget *widget, gpointer data) {
-  g_print ("Hello World\n");
+static void print_hello (GroupWidget *flashcard_group, GtkWidget *window) {
+    database_save(topic_tree);
+    gtk_widget_hide(flashcard_group);
+    sqlite3_shutdown();
 }
 void main_test(GtkWidget *window) {
+sqlite3_initialize();
+    g_print("%s\n", sqlite3_libversion());
+    database_init("database.db");
+    topic_tree = database_read();
+    if (topic_tree == NULL) return;
+    g_print ("read\n");
     gtk_widget_set_hexpand (GTK_WIDGET(window), TRUE);
     gtk_widget_set_vexpand (GTK_WIDGET(window), TRUE);
+    /*
     tg = topic_group_new();
     flash = flashcard_new();
     flashcard_set_sides(flash, "test", "reverse\ntest");
@@ -38,9 +48,18 @@ void main_test(GtkWidget *window) {
     flashcard_set_image(flash, "rtest.jpg");
     flashcard_set_score(flash, 20);
     topic_group_add_flashcard(tg, flash);
+    */
+    guint id = 1;
+    tg = g_tree_lookup (topic_tree, &id);
+    if (tg == NULL) {tg = topic_group_new();
+        g_tree_insert (topic_tree, &(tg->id), tg);
+    }
 
     flashcard_group = group_widget_new(tg);
+    gtk_widget_set_hexpand (GTK_WIDGET(window), TRUE);
     gtk_container_add (GTK_CONTAINER (window), flashcard_group);
+    g_signal_connect (flashcard_group, "group_closed",
+        G_CALLBACK (print_hello), window);
     gtk_widget_show (flashcard_group);
     
     /*

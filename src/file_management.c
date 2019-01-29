@@ -40,6 +40,10 @@ gboolean get_filepath(GString *filepath, gchar *filename) {
     return g_file_test (filepath->str, G_FILE_TEST_IS_REGULAR);
 }
 
+gchar* get_filepath_no_check(gchar *filename) {
+    return g_strdup_printf("%s%s", home_dir, filename);
+}
+
 gboolean copy_file(GString *filepath, gchar *src, gchar *dst) {
     get_filepath(filepath, dst);
     GFile *src_f = g_file_new_for_path(src);
@@ -61,7 +65,7 @@ gboolean copy_file(GString *filepath, gchar *src, gchar *dst) {
         g_print(err->message);
         g_error_free (err);
     }
-    copy_file_clean:
+    copy_file_clean: ;
     g_object_unref (src_f);
     g_object_unref (dst_f);
     return result;
@@ -69,5 +73,28 @@ gboolean copy_file(GString *filepath, gchar *src, gchar *dst) {
 
 gboolean create_file(GString *filepath, gchar *filename) {
     if (get_filepath(filepath, filename)) return 1; //file already exists
-    return 2; // @TODO create file
+    gboolean status = 0;
+    GFile *f = g_file_new_for_path(filepath->str);
+    GError *err = NULL;
+
+    GFileOutputStream *file = g_file_create (f, G_FILE_CREATE_PRIVATE,
+        NULL, &err);
+    if (err != NULL) {
+        g_print (err->message);
+        g_error_free (err);
+        status = 1;
+        goto create_file_clean;
+    }
+    g_object_unref (file);
+    
+    create_file_clean:
+    g_object_unref (f);
+    return status; // @TODO create file
+}
+
+void remove_file(gchar *filename) {
+    gchar *filepath = get_filepath_no_check(filename);    
+    if (g_file_test(filepath, G_FILE_TEST_IS_REGULAR)) {
+        g_unlink(filepath);
+    }
 }

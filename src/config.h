@@ -22,5 +22,7 @@
 
 guint flashcard_new_id();
 guint topic_group_new_id();
+void set_last_flash(guint id);
+void set_last_group(guint id);
 
 #endif // CONFIG_H

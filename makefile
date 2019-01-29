@@ -6,17 +6,17 @@ CFLAGS= -std=c11 $(RELEASEFLAGS) $(shell pkg-config --cflags gtk+-3.0) -I$(BINDI
 #CFLAGS= -std=c11 -Wall -Wextra -Werror $(shell pkg-config --cflags gtk+-3.0) -I$(BINDIR)
 
 LDLIBS = $(shell pkg-config --libs gtk+-3.0)
-LDFLAGS= -lm
+LDFLAGS= -lm -lsqlite3
 
 DEPS = flashcard.h flashcard_widget.h window.h topic_group.h quiz.h\
        flashcard_edit.h group_widget.h \
-       config.h file_management.h \
+       config.h file_management.h database.h \
        priority_queue.h random_chooser.h
 DEPS = $(patsubst %,$(SRCDIR)/%,$(_DEPS))
 
 _OBJ = flashcard.o flashcard_widget.o window.o topic_group.o quiz.o\
         flashcard_edit.o group_widget.o \
-        config.o file_management.o \
+        config.o file_management.o database.o \
         priority_queue.o random_chooser.o main.o
 OBJ = $(patsubst %,$(BINDIR)/%,$(_OBJ))
 

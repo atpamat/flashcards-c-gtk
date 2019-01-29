@@ -17,14 +17,22 @@
 
 #include "config.h"
 
+guint lst_flash = 0;
+guint lst_group = 0;
+
 // @TODO determine which id was used last from database
 guint flashcard_new_id() {
-    static guint last_id = 0;
-    return ++last_id;
+    return ++lst_flash;
 }
 
 guint topic_group_new_id() {
-    static guint last_group_id = 0;
-    return ++last_group_id;
+    return ++lst_group;
 }
 
+void set_last_flash(guint id) {
+    lst_flash = id;
+}
+
+void set_last_group(guint id) {
+    lst_group = id;
+}
