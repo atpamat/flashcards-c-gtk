@@ -24,7 +24,7 @@
 #include "flashcard.h"
 #include "topic_group.h"
 GtkWidget *main_window, *button, *button_box;
-GtkWidget *flashcard_widget;
+GtkWidget *flashcard_edit;
 GtkWidget *quiz;
 TopicGroup *tg;
 Flashcard *flash;

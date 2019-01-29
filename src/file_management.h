@@ -22,7 +22,7 @@
 
 void file_management_setup();
 gboolean get_filepath(GString *filepath, gchar *filename);
-gboolean copy_file(GString *filepath, gchar *src, gchar *tar);
+gboolean copy_file(GString *filepath, gchar *src, gchar *dst);
 gboolean create_file(GString *filepath, gchar *filename);
 
 #endif // FILE_MANAGEMENT_H

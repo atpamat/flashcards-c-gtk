@@ -65,4 +65,6 @@ GtkWidget*      quiz_new        (TopicGroup     *tg,
 void            quiz_set_group  (Quiz           *quiz,
                                  TopicGroup     *tg);
 
+G_END_DECLS
+
 #endif // QUIZ_H

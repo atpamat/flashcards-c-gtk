@@ -9,11 +9,13 @@ LDLIBS = $(shell pkg-config --libs gtk+-3.0)
 LDFLAGS= -lm
 
 DEPS = flashcard.h flashcard_widget.h window.h topic_group.h quiz.h\
+       flashcard_edit.h \
        config.h file_management.h \
        priority_queue.h random_chooser.h
 DEPS = $(patsubst %,$(SRCDIR)/%,$(_DEPS))
 
 _OBJ = flashcard.o flashcard_widget.o window.o topic_group.o quiz.o\
+        flashcard_edit.o \
         config.o file_management.o \
         priority_queue.o random_chooser.o main.o
 OBJ = $(patsubst %,$(BINDIR)/%,$(_OBJ))

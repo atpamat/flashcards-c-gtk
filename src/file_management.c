@@ -16,6 +16,7 @@
 */
 
 #include "glib.h"
+#include "gio/gio.h"
 
 gchar *home_dir;
 gboolean home_dir_exists = FALSE;
@@ -39,8 +40,20 @@ gboolean get_filepath(GString *filepath, gchar *filename) {
     return g_file_test (filepath->str, G_FILE_TEST_IS_REGULAR);
 }
 
-gboolean copy_file(GString *filepath, gchar *src, gchar *tar) {
-    return FALSE;
+gboolean copy_file(GString *filepath, gchar *src, gchar *dst) {
+    get_filepath(filepath, dst);
+    if (g_file_test (filepath->str, G_FILE_TEST_EXISTS)) {
+        if (g_unlink(filepath->str) != 0) return FALSE;
+    }
+
+    GFile *src_f = g_file_new_for_path(src);
+    GFile *dst_f = g_file_new_for_path(filepath->str);
+    GError *error;
+    gboolean result = g_file_copy(src_f, dst_f, G_FILE_COPY_NONE, NULL, NULL,
+        NULL, &error);
+    g_object_unref (src_f);
+    g_object_unref (dst_f);
+    return result;
 }
 
 gboolean create_file(GString *filepath, gchar *filename) {

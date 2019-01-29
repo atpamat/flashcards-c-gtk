@@ -16,7 +16,7 @@
 */
 
 #include "window.h"
-#include "flashcard_widget.h"
+#include "flashcard_edit.h"
 #include "quiz.h"
 #include "topic_group.h"
 
@@ -33,13 +33,19 @@ void main_test(GtkWidget *window) {
     flash = flashcard_new();
     flashcard_set_sides(flash, "test2", "reverse second\ntest");
     flashcard_set_image(flash, "rtest.jpg");
+    flashcard_set_score(flash, 20);
     topic_group_add_flashcard(tg, flash);
+
+    flashcard_edit = flashcard_edit_new(flash);
+    g_print("test\n");
+    gtk_container_add (GTK_CONTAINER (window), flashcard_edit);
+    gtk_widget_show (flashcard_edit);
     
     quiz = quiz_new (tg, 5);
     gtk_container_add (GTK_CONTAINER (window), quiz);
     g_signal_connect (quiz, "quiz_finished",
         G_CALLBACK (print_hello), NULL);
-    gtk_widget_show (quiz);
+    //gtk_widget_show (quiz);
 
   button_box = gtk_button_box_new (GTK_ORIENTATION_HORIZONTAL);
   gtk_container_add (GTK_CONTAINER (window), button_box);
