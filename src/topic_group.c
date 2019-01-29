@@ -68,6 +68,7 @@ void topic_group_add_flashcard (TopicGroup *t, Flashcard *f) {
 
 void topic_group_remove_flashcard (TopicGroup *t, Flashcard *f) {
     g_tree_remove (t->flashcards, &(f->id));
+    g_free (f);
     (t->size)--;
 }
 

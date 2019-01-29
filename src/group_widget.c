@@ -18,10 +18,14 @@
 #include "group_widget.h"
 #include "flashcard.h"
 #include "flashcard_edit.h"
+#include "quiz.h"
 
 void group_widget_add_flashcard (Flashcard *f, gpointer gwp);
 void group_widget_delete_flashcard (FlashcardEdit *fe, GroupWidget *gw);
 void group_widget_flashcard_edited( FlashcardEdit *fe, GroupWidget *gw);
+void group_widget_create_flashcard (GtkWidget *widget, GroupWidget *gw);
+void group_widget_take_quiz (GtkWidget *widget, GroupWidget *gw);
+void group_widget_finish_quiz (GtkWidget *widget, GroupWidget *gw);
 
 enum {
     WIDGET_EXIT,
@@ -45,18 +49,38 @@ static void group_widget_class_init(GroupWidgetClass *klass) {
 static void group_widget_init(GroupWidget *gw) {
     gtk_orientable_set_orientation (GTK_ORIENTABLE (gw),
                                     GTK_ORIENTATION_VERTICAL);
+    gtk_widget_set_hexpand (GTK_WIDGET(gw), TRUE);
+    gtk_widget_set_vexpand (GTK_WIDGET(gw), TRUE);
     gw->topic_group = NULL;
     gw->header_bar = gtk_header_bar_new ();
     gtk_box_pack_start (GTK_BOX (gw), gw->header_bar, FALSE, FALSE, 0);
     gtk_widget_show (gw->header_bar);
+    gw->add_butt = gtk_button_new_with_label ("+");
+    gtk_header_bar_pack_end (GTK_HEADER_BAR (gw->header_bar), gw->add_butt);
+    gtk_widget_show (gw->add_butt);
     gtk_header_bar_set_title (GTK_HEADER_BAR (gw->header_bar), "Unnamed Group");
+    gw->quiz_butt = gtk_button_new_with_label ("Take Quiz");
+    gtk_header_bar_pack_end (GTK_HEADER_BAR (gw->header_bar), gw->quiz_butt);
+    gtk_widget_show (gw->quiz_butt);
     gw->scrollbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 4); 
 
     GtkWidget *tmp = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy (tmp, GTK_POLICY_NEVER,
+        GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_set_propagate_natural_height(tmp, TRUE);
     gtk_box_pack_start (GTK_BOX (gw), tmp, FALSE, FALSE, 0);
+    gtk_widget_set_hexpand (GTK_WIDGET(tmp), TRUE);
+    gtk_widget_set_vexpand (GTK_WIDGET(tmp), TRUE);
     gtk_widget_show (tmp);
     gtk_container_add (GTK_CONTAINER(tmp), gw->scrollbox);
+    gtk_widget_set_hexpand (GTK_WIDGET(gw->scrollbox), TRUE);
+    gtk_widget_set_vexpand (GTK_WIDGET(gw->scrollbox), TRUE);
     gtk_widget_show (gw->scrollbox);
+
+    g_signal_connect (gw->add_butt, "clicked",
+        G_CALLBACK(group_widget_create_flashcard), gw);
+    g_signal_connect (gw->quiz_butt, "clicked",
+        G_CALLBACK(group_widget_take_quiz), gw);
 }
 
 GtkWidget* group_widget_new (TopicGroup *tg) {
@@ -81,18 +105,37 @@ void group_widget_add_flashcard (Flashcard *f, gpointer gwp) {
         G_CALLBACK(group_widget_delete_flashcard), gw);
     g_signal_connect (widget, "flashcard_edited",
         G_CALLBACK(group_widget_flashcard_edited), gw);
-    g_print ("TEST2\n");
-    if (widget == NULL) {
-        g_print ("NULL\n");
-    }
     gtk_box_pack_start (GTK_BOX (gw->scrollbox), widget, FALSE, FALSE, 0);
     gtk_widget_show (widget);
 }
 
 void group_widget_delete_flashcard (FlashcardEdit *fe, GroupWidget *gw) {
+    topic_group_remove_flashcard(gw->topic_group, fe->flash);
     gtk_widget_destroy (GTK_WIDGET (fe));
 }
 
 void group_widget_flashcard_edited( FlashcardEdit *fe, GroupWidget *gw) {
 
+}
+
+void group_widget_create_flashcard (GtkWidget *widget, GroupWidget *gw) {
+    Flashcard *flash = flashcard_new();
+    group_widget_add_flashcard(flash, gw);
+    topic_group_add_flashcard(gw->topic_group, flash);
+}
+
+void group_widget_take_quiz (GtkWidget *widget, GroupWidget *gw) {
+    GtkWidget *quiz = quiz_new (gw->topic_group, 5);
+    gtk_widget_hide (gw->header_bar);
+    gtk_widget_hide (gw->scrollbox);
+    gtk_box_pack_start (GTK_BOX (gw), quiz, FALSE, FALSE, 0);
+    gtk_widget_show (quiz);
+    g_signal_connect (quiz, "quiz_finished",
+        G_CALLBACK(group_widget_finish_quiz), gw);
+}
+
+void group_widget_finish_quiz (GtkWidget *widget, GroupWidget *gw) {
+    gtk_widget_show (gw->header_bar);
+    gtk_widget_show (gw->scrollbox);
+    gtk_widget_destroy (widget);
 }

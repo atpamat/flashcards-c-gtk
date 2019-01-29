@@ -42,6 +42,8 @@ struct _GroupWidget {
 
     GtkWidget *header_bar;
     GtkWidget *scrollbox;
+    GtkWidget *add_butt;
+    GtkWidget *quiz_butt;
 };
 
 struct _GroupWidgetClass {

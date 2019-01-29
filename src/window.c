@@ -26,6 +26,8 @@ static void print_hello (GtkWidget *widget, gpointer data) {
   g_print ("Hello World\n");
 }
 void main_test(GtkWidget *window) {
+    gtk_widget_set_hexpand (GTK_WIDGET(window), TRUE);
+    gtk_widget_set_vexpand (GTK_WIDGET(window), TRUE);
     tg = topic_group_new();
     flash = flashcard_new();
     flashcard_set_sides(flash, "test", "reverse\ntest");
@@ -38,7 +40,6 @@ void main_test(GtkWidget *window) {
     topic_group_add_flashcard(tg, flash);
 
     flashcard_group = group_widget_new(tg);
-    g_print("TEST\n");
     gtk_container_add (GTK_CONTAINER (window), flashcard_group);
     gtk_widget_show (flashcard_group);
     

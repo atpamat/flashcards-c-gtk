@@ -142,8 +142,10 @@ static void flashcard_edit_init(FlashcardEdit *fe) {
     gtk_box_pack_start(GTK_BOX (fe->edit_box), tempview, FALSE, FALSE, 0);
     gtk_widget_show (tempview);
     temp = gtk_text_view_new_with_buffer (fe->obverse);
+    gtk_widget_set_hexpand (GTK_WIDGET(temp), TRUE);
     gtk_box_pack_start(GTK_BOX (tempview), temp, FALSE, FALSE, 0);
     gtk_widget_show (temp);
+    gtk_widget_set_hexpand (GTK_WIDGET(temp), TRUE);
     temp = gtk_text_view_new_with_buffer (fe->reverse);
     gtk_box_pack_start(GTK_BOX (tempview), temp, FALSE, FALSE, 0);
     gtk_widget_show (temp);
@@ -188,7 +190,7 @@ void flashcard_edit_update (FlashcardEdit *fe) {
     if (memorized < 0) memorized = 0.0;
     gtk_level_bar_set_value (GTK_LEVEL_BAR (fe->progress_bar), memorized);
     gtk_label_set_text (GTK_LABEL (fe->progress_label),
-        g_strdup_printf("%d/100", f->retention));
+        g_strdup_printf("%d", f->retention));
 
     gtk_label_set_text (GTK_LABEL (fe->details), f->obverse->str);
     gtk_text_buffer_set_text(fe->obverse, f->obverse->str, -1);
