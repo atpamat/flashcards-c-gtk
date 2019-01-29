@@ -33,13 +33,13 @@ void database_init(gchar *name) {
     if (db == NULL) return;
     sqlite3_stmt *stmt;
     sqlite3_exec(db, "CREATE TABLE IF NOT EXISTS topic_groups\
-        (id INTEGER, name TEXT, description TEXT)", -1, &stmt, NULL);
+        (id INTEGER, name TEXT, description TEXT)", NULL, &stmt, NULL);
     sqlite3_exec(db, "CREATE TABLE IF NOT EXISTS flashcards\
         (id INTEGER, obverse TEXT, reverse TEXT, retention INT,\
-         imageflags INT, image TEXT, rimage TEXT)", -1, &stmt, NULL);
+         imageflags INT, image TEXT, rimage TEXT)", NULL, &stmt, NULL);
     sqlite3_exec(db, "CREATE TABLE IF NOT EXISTS relation\
         (group_id INT, flash_id)",
-         -1, &stmt, NULL);
+         NULL, &stmt, NULL);
     sqlite3_close (db);
 }
 
@@ -86,9 +86,7 @@ GTree* database_read() {
     sqlite3_prepare_v2(db, "SELECT id, name, description FROM topic_groups",
         -1, &stmt, NULL);
     guint max_id = 0;
-    if (sqlite3_step(stmt) != SQLITE_ROW) return topic_groups;
-    while (sqlite3_step(stmt) != SQLITE_DONE) {
-    g_print ("here\n");
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
         guint id = sqlite3_column_int(stmt, 0);
         if (id > max_id) max_id = id;
         TopicGroup *tg = topic_group_new_with_id(id);
@@ -103,7 +101,7 @@ GTree* database_read() {
     GTree *rel = g_tree_new(&tree_compare);
     sqlite3_prepare_v2(db, "SELECT group_id, flash_id FROM relation",
         -1, &stmt, NULL);
-    while (sqlite3_step(stmt) != SQLITE_DONE) {
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
         guint id = sqlite3_column_int(stmt, 0);
         gpointer group = g_tree_lookup (topic_groups, &id);
         if (group == NULL) continue;
@@ -116,7 +114,7 @@ GTree* database_read() {
     max_id = 0;
     sqlite3_prepare_v2(db, "SELECT id, obverse, reverse, retention,\
         imageflags, image, rimage FROM flashcards", -1, &stmt, NULL);
-    while (sqlite3_step(stmt) != SQLITE_DONE) {
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
         guint id = sqlite3_column_int(stmt, 0);
         if (id > max_id) max_id = id;
         Flashcard *f = flashcard_new_with_id(id);
@@ -137,6 +135,7 @@ GTree* database_read() {
     }
     set_last_flash(max_id);
     sqlite3_finalize(stmt);
+    g_tree_destroy(rel);
 
     sqlite3_close (db);
     return topic_groups;
@@ -152,16 +151,16 @@ void flashcard_traverse(Flashcard *f, void *data) {
     TopicGroup *tg = real_data->tg;
     sqlite3 *db = real_data->db;
     sqlite3_stmt *stmt;
-    g_print ("flashcard %d\n", f->id);
+    //g_print (fei);
     sqlite3_exec(db, g_strdup_printf("INSERT INTO flashcards\
         (id, obverse, reverse, retention, imageflags, image, rimage)\
-        VALUES (%d, %s, %s, %d, %d, %s, %s)", f->id, f->obverse->str,
+        VALUES ('%d', '%s', '%s', '%d', '%d', '%s', '%s')", f->id, f->obverse->str,
             f->reverse->str, f->retention, f->image_flags, f->image->str,
-            f->rimage->str), -1, &stmt, NULL);
+            f->rimage->str), NULL, &stmt, NULL);
 
     sqlite3_exec(db, g_strdup_printf("INSERT INTO relation\
-        (group_id, flash_id) VALUES (%d, %d)",
-        tg->id, f->id), -1, &stmt, NULL);
+        (group_id, flash_id) VALUES ('%d', '%d')",
+        tg->id, f->id), NULL, &stmt, NULL);
 }
 
 gboolean traverse_groups(gpointer key, gpointer value, gpointer data) {
@@ -169,8 +168,8 @@ gboolean traverse_groups(gpointer key, gpointer value, gpointer data) {
     TopicGroup *tg = value;    
     sqlite3_stmt *stmt;
     sqlite3_exec(db, g_strdup_printf("INSERT INTO topic_groups\
-        (id, name, description) VALUES (%d, %s, %s)",
-        tg->id, tg->name, tg->desc), -1, &stmt, NULL);
+        (id, name, description) VALUES ('%d', '%s', '%s')",
+        tg->id, tg->name, tg->desc), NULL, &stmt, NULL);
     group_db gd = {tg, db};
     for_flashcard_in_topic_group(tg, &flashcard_traverse, &gd);
     return FALSE;

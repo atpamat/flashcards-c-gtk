@@ -30,11 +30,9 @@ static void print_hello (GroupWidget *flashcard_group, GtkWidget *window) {
 }
 void main_test(GtkWidget *window) {
 sqlite3_initialize();
-    g_print("%s\n", sqlite3_libversion());
     database_init("database.db");
     topic_tree = database_read();
     if (topic_tree == NULL) return;
-    g_print ("read\n");
     gtk_widget_set_hexpand (GTK_WIDGET(window), TRUE);
     gtk_widget_set_vexpand (GTK_WIDGET(window), TRUE);
     /*
