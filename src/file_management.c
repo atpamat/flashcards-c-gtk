@@ -42,15 +42,27 @@ gboolean get_filepath(GString *filepath, gchar *filename) {
 
 gboolean copy_file(GString *filepath, gchar *src, gchar *dst) {
     get_filepath(filepath, dst);
-    if (g_file_test (filepath->str, G_FILE_TEST_EXISTS)) {
+    GFile *src_f = g_file_new_for_path(src);
+    GFile *dst_f = g_file_new_for_path(filepath->str);
+    gboolean result;
+    if (g_file_equal(src_f, dst_f)) {
+        result = FALSE;
+        goto copy_file_clean;
+    }
+    g_print("copying %s %s\n", src, filepath->str);
+    if (g_file_test (filepath->str, G_FILE_TEST_EXISTS)
+        && g_strcmp0 (src, filepath->str) != 0) {
         if (g_unlink(filepath->str) != 0) return FALSE;
     }
 
-    GFile *src_f = g_file_new_for_path(src);
-    GFile *dst_f = g_file_new_for_path(filepath->str);
-    GError *error;
-    gboolean result = g_file_copy(src_f, dst_f, G_FILE_COPY_NONE, NULL, NULL,
-        NULL, &error);
+    GError *err = NULL;
+    result = g_file_copy(src_f, dst_f, G_FILE_COPY_NONE, NULL, NULL,
+        NULL, &err);
+    if (err != NULL) {
+        g_print(err->message);
+        g_error_free (err);
+    }
+    copy_file_clean:
     g_object_unref (src_f);
     g_object_unref (dst_f);
     return result;

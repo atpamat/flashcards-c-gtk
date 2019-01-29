@@ -195,17 +195,25 @@ void flashcard_edit_update (FlashcardEdit *fe) {
     gtk_text_buffer_set_text(fe->reverse, f->reverse->str, -1);
 
     GString *filepath = g_string_new ("");
-    GError *error;
+    GError *err = NULL;
     if (get_filepath(filepath, fe->flash->image->str)) {
         GFile *file = g_file_new_for_path (filepath->str);
         gtk_file_chooser_set_file (GTK_FILE_CHOOSER (fe->image_button),
-            file, &error);
+            file, &err);
+        if (err != NULL) {
+            g_print (err->message);
+            g_error_free (err);
+        }
         g_object_unref(file);
     }
     if (get_filepath(filepath, fe->flash->rimage->str)) {
         GFile *file = g_file_new_for_path (filepath->str);
         gtk_file_chooser_set_file (GTK_FILE_CHOOSER (fe->rimage_button),
-            file, &error);
+            file, &err);
+        if (err != NULL) {
+            g_print (err->message);
+            g_error_free (err);
+        }
         g_object_unref(file);
     }
     g_string_free (filepath, TRUE);
