@@ -71,6 +71,7 @@ static void quiz_init(Quiz *quiz) {
 
     quiz->flashcard_widget = flashcard_widget_new (NULL);
     quiz->header_bar = gtk_header_bar_new ();
+    gtk_header_bar_set_title(GTK_HEADER_BAR(quiz->header_bar), "Quiz");
     quiz->finish_button = gtk_button_new_with_label ("Finish Quiz");
 
     gtk_box_pack_start (GTK_BOX (quiz), quiz->header_bar, FALSE, FALSE, 0);

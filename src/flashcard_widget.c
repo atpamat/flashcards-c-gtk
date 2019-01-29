@@ -23,6 +23,7 @@ void answer_result(FlashcardWidget *fcwidget, gint score);
 void answer_correct(GtkWidget *widget, FlashcardWidget *fcwidget);
 void answer_incorrect(GtkWidget *widget, FlashcardWidget *fcwidget);
 void flashcard_widget_clear(FlashcardWidget *fcwidget);
+void resize_image(GtkWidget *window, GtkWidget *widget);
 
 enum {
     SCORE_ASSIGNED,
@@ -74,16 +75,28 @@ static void flashcard_widget_init(FlashcardWidget *fcwidget) {
 
     fcwidget->separator = gtk_separator_new (GTK_ORIENTATION_HORIZONTAL);
 
-    gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->obverse, FALSE, FALSE, 0);
+    GtkWidget *tmp = gtk_scrolled_window_new (NULL, NULL);
+    gtk_scrolled_window_set_policy(tmp, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_set_propagate_natural_height(tmp, TRUE);
+    gtk_box_pack_start (GTK_BOX (fcwidget), tmp, FALSE, FALSE, 0);
+    gtk_widget_show (tmp);
+
+    GtkWidget *tmpbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+    gtk_container_add (GTK_CONTAINER (tmp), tmpbox);
+    gtk_widget_show(tmpbox);
+
+    gtk_box_pack_start(GTK_BOX (tmpbox), fcwidget->obverse, FALSE, FALSE, 0);
     gtk_widget_show(fcwidget->obverse);
-    gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->image, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX (tmpbox), fcwidget->image, FALSE, FALSE, 0);
+    gtk_widget_set_hexpand(GTK_WIDGET(fcwidget->image), FALSE);
     gtk_widget_hide(fcwidget->image);
-    gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->separator,
+    gtk_box_pack_start(GTK_BOX (tmpbox), fcwidget->separator,
         FALSE, FALSE, 0);
     gtk_widget_hide(fcwidget->separator);
-    gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->reverse, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX (tmpbox), fcwidget->reverse, FALSE, FALSE, 0);
     gtk_widget_hide(fcwidget->reverse);
-    gtk_box_pack_start(GTK_BOX (fcwidget), fcwidget->rimage, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX (tmpbox), fcwidget->rimage, FALSE, FALSE, 0);
+    gtk_widget_set_hexpand(GTK_WIDGET(fcwidget->rimage), FALSE);
     gtk_widget_hide(fcwidget->reverse);
 
     fcwidget->action_bar = gtk_action_bar_new ();
@@ -189,4 +202,16 @@ void flashcard_widget_set (FlashcardWidget *fcwidget, Flashcard *fc) {
         gtk_widget_show(fcwidget->image);
     }
     g_string_free (filepath, TRUE);
+}
+
+void resize_image(GtkWidget *window, GtkWidget *widget) {
+    /*
+    gtk_widget_set_size_request(widget, o
+    GdkPixbuf *pixbuf = gtk_image_get_pixbuf(GTK_IMAGE(widget));
+    if (pixbuf == NULL) return;
+    GtkAllocation *alloc;
+    gtk_widget_get_allocation(widget, alloc);
+    pixbuf = gdk_pixbuf_scale_simple(pixbuf, gtk_widget_get_preferred_width(widget), gtk_widget_get_preferred_height(widget), GDK_INTERP_BILINEAR);
+    gtk_image_set_from_pixbuf(GTK_IMAGE(widget), pixbuf);
+    */
 }
