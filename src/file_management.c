@@ -50,8 +50,7 @@ gboolean copy_file(GString *filepath, gchar *src, gchar *dst) {
         goto copy_file_clean;
     }
     g_print("copying %s %s\n", src, filepath->str);
-    if (g_file_test (filepath->str, G_FILE_TEST_EXISTS)
-        && g_strcmp0 (src, filepath->str) != 0) {
+    if (g_file_test (filepath->str, G_FILE_TEST_EXISTS)) {
         if (g_unlink(filepath->str) != 0) return FALSE;
     }
 

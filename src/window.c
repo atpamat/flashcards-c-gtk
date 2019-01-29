@@ -19,6 +19,7 @@
 #include "flashcard_edit.h"
 #include "quiz.h"
 #include "topic_group.h"
+#include "group_widget.h"
 
 //@TEMP
 static void print_hello (GtkWidget *widget, gpointer data) {
@@ -36,11 +37,12 @@ void main_test(GtkWidget *window) {
     flashcard_set_score(flash, 20);
     topic_group_add_flashcard(tg, flash);
 
-    flashcard_edit = flashcard_edit_new(flash);
-    g_print("test\n");
-    gtk_container_add (GTK_CONTAINER (window), flashcard_edit);
-    gtk_widget_show (flashcard_edit);
+    flashcard_group = group_widget_new(tg);
+    g_print("TEST\n");
+    gtk_container_add (GTK_CONTAINER (window), flashcard_group);
+    gtk_widget_show (flashcard_group);
     
+    /*
     quiz = quiz_new (tg, 5);
     gtk_container_add (GTK_CONTAINER (window), quiz);
     g_signal_connect (quiz, "quiz_finished",
@@ -54,6 +56,7 @@ void main_test(GtkWidget *window) {
   g_signal_connect_swapped (button, "clicked", G_CALLBACK (gtk_widget_destroy),
     window);
   gtk_container_add (GTK_CONTAINER (button_box), button);
+  */
 }
 
 GtkWidget* main_window_new() {
