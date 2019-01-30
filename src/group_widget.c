@@ -22,14 +22,42 @@
 #include "config.h" // TEMP hack
 #include "external_data.h"
 
+/**
+ * creates a widget representing Flashcard @f and adds it to @gw
+ */
 void group_widget_add_flashcard (Flashcard *f, gpointer gwp);
+/**
+ * removes @fe from @gw and removes Flashcard representing it
+ * from TopicGroup corresponding to @gw
+ */
 void group_widget_delete_flashcard (FlashcardEdit *fe, GroupWidget *gw);
+/**
+ * callback of "flashcard_edited" signal from FlashcardEdit widgets
+ * does nothing
+ */
 void group_widget_flashcard_edited( FlashcardEdit *fe, GroupWidget *gw);
+/**
+ * creates new Flashcard and calls group_widget_add_flashcard() for it
+ */
 void group_widget_create_flashcard (GtkWidget *widget, GroupWidget *gw);
+/**
+ * Creates Quiz widget and draws it over itself by emitting "subwidget_opened"
+ * signal.
+ */
 void group_widget_take_quiz (GtkWidget *widget, GroupWidget *gw);
-void group_widget_finish_quiz (GtkWidget *widget, GroupWidget *gw);
+/**
+ * callback of "clicked" signal from import button
+ * creates GtkFileChooser widget to select file
+ */ 
 void group_widget_import_data (GtkWidget *widget, GroupWidget *gw);
+/**
+ * callback from closing GtkFileChooser dialog
+ * imports data from file if file was chosen in @dia
+ */
 void group_widget_import_data_response (GtkDialog *dia, gint res, gpointer data);
+/**
+ * emits "quit" signal as a request to be removed from view
+ */
 void group_widget_exit (GtkWidget *widget, GroupWidget *gw);
 
 enum {
@@ -160,20 +188,8 @@ void group_widget_create_flashcard (GtkWidget *widget, GroupWidget *gw) {
 void group_widget_take_quiz (GtkWidget *widget, GroupWidget *gw) {
     if (gw->topic_group->size == 0) return;
     GtkWidget *quiz = quiz_new (gw->topic_group, 5);
-    //gtk_widget_hide (gw->header_bar);
-    //gtk_widget_hide (gw->scrollbox);
-    //gtk_box_pack_start (GTK_BOX (gw), quiz, TRUE, TRUE, 0);
-    //gtk_widget_show (quiz);
     add_new_focused_child_to_queue(quiz); // TEMP hack
     g_signal_emit (gw, group_widget_signals[SUBWIDGET_OPENED], 0);
-    g_signal_connect (quiz, "quit", G_CALLBACK(group_widget_finish_quiz), gw);
-}
-
-void group_widget_finish_quiz (GtkWidget *widget, GroupWidget *gw) {
-    gtk_widget_show (gw->header_bar);
-    gtk_widget_show (gw->scrollbox);
-    gtk_widget_destroy (widget);
-    // update all flashcards
 }
 
 void group_widget_import_data_response (GtkDialog *dia, gint res, gpointer data) {

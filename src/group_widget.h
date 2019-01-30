@@ -32,6 +32,19 @@ G_BEGIN_DECLS
 #define IS_GROUP_WIDGET_CLASS(klass)    (G_TYPE_CHECK_CLASS_TYPE ((klass), TYPE_GROUP_WIDGET))
 #define GROUP_WIDGET_GET_CLASS(obj)     (G_TYPE_INSTANCE_GET_CLASS ((obj), TYPE_GROUP_WIDGET, GroupWidgetClass))
 
+/**
+ * GroupWidget displays list of flashcards belonging
+ * to single TopicGroup. Allows managing the flashcards
+ * along with adding them in bulk from file.
+ * Provides a way to start Quizes
+ *
+ * Signals:
+ * "quit": emitted as a request for parent widget to
+ * destroy this widget and display in its place
+ * "subwidget_opened": emitted when GroupWidget creates
+ * a subwidget which takes whole area occupied by this
+ * widget
+ */
 typedef struct _GroupWidget GroupWidget;
 typedef struct _GroupWidgetClass GroupWidgetClass;
 
@@ -53,7 +66,21 @@ struct _GroupWidgetClass {
 };
 
 GType           group_widget_get_type(void) G_GNUC_CONST;
+
+/**
+ * group_widget_new:
+ * @tg: TopicGroup object from which GroupWidget should be created
+ * \returns GroupWidget object displaying flashcards from @tg
+ */
 GtkWidget*      group_widget_new        (TopicGroup     *tg);
+
+/**
+ * group_widget_set:
+ * @gw: GroupWidget to apply changes to
+ * @tg: TopicGroup to be displayed by @gw
+ *
+ * adds all flashcards from @tg to @gw
+ */
 void            group_widget_set (GroupWidget *gw, TopicGroup *tg);
 
 G_END_DECLS
