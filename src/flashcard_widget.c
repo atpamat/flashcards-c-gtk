@@ -20,11 +20,33 @@
 #include "flashcard_widget.h"
 #include "file_management.h"
 
+/**
+ * shows reverse side of @fcwidget below obverse side
+ * adds buttons for scoring user's knowledge
+ */
 void show_reverse(GtkWidget *widget, FlashcardWidget *fcwidget);
+/**
+ * adds @score to flashcard's retention
+ */
 void answer_result(FlashcardWidget *fcwidget, gint score);
+/**
+ * callback of "click" signal from button corresponding to correct
+ * answer. Adds 10 points to retention.
+ */
 void answer_correct(GtkWidget *widget, FlashcardWidget *fcwidget);
+/**
+ * Analogic to answer_correct. Removes 20 points.
+ */
 void answer_incorrect(GtkWidget *widget, FlashcardWidget *fcwidget);
+/**
+ * resets FlashcardWidget to original state and removes 
+ * flashcard data in preparation for assigning new flashcard
+ */
 void flashcard_widget_clear(FlashcardWidget *fcwidget);
+/**
+ * limits the size of image @widget so as not to exceed the
+ * window borders
+ */
 void resize_image(GtkWidget *window, GtkWidget *widget);
 
 enum {

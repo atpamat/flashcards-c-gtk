@@ -18,13 +18,31 @@
 #include "flashcard_edit.h"
 #include "file_management.h"
 
+/**
+ * callback of "clicked" signal from edit_button
+ * shows edition options for flashcard and hides its' preview
+ */
 void flashcard_edit_edit_mode (GtkWidget *widget, FlashcardEdit *data);
 void flashcard_edit_edit_mode_exit (GtkWidget *widget, FlashcardEdit *data);
+/**
+ * callback of "clicked" signal from del_button
+ * emits "flashcard_delete" signal
+ */
 void flashcard_edit_delete_request (GtkWidget *widget, FlashcardEdit *data);
+/**
+ * callback of "clicked" signal from save_button
+ * stores changes into flashcard
+ * emits "flashcard_update"
+ */
 void flashcard_edit_save_changes (GtkWidget *widget, FlashcardEdit *data);
+/**
+ * retrieves path to image from GtkFileChooser widget
+ */
 gchar *flashcard_edit_get_image (GtkFileChooser *filechooser);
-//void flashcard_edit_front_image (GtkWidget *widget, FlashcardEdit *data);
-//void flashcard_edit_back_image (GtkWidget *widget, FlashcardEdit *data);
+/**
+ * updates @fe with details from stored Flashcard
+ */
+void flashcard_edit_update (FlashcardEdit *fe);
 
 enum {
     FLASHCARD_EDITED,
@@ -170,13 +188,6 @@ static void flashcard_edit_init(FlashcardEdit *fe) {
         G_CALLBACK(flashcard_edit_save_changes), fe);
     g_signal_connect (fe->exit_button, "clicked",
         G_CALLBACK(flashcard_edit_edit_mode_exit), fe);
-
-    /*
-    g_signal_connect (fe->image_button, "file-set",
-        G_CALLBACK(flashcard_edit_front_image), fe);
-    g_signal_connect (fe->rimage_button, "file-set",
-        G_CALLBACK(flashcard_edit_back_image), fe);
-    */
 }
 
 GtkWidget* flashcard_edit_new (Flashcard *f) {

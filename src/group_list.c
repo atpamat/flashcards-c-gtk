@@ -20,11 +20,35 @@
 #include "topic_view.h"
 #include  "config.h" // TEMP hack
 
+/**
+ * adds @topic TopicGroup to @widget GroupList
+ * @id is passed because it is required by g_tree_foreach()
+ * which is the primary user of this function
+ */
 gboolean group_list_add_group(gpointer id, gpointer topic, gpointer widget);
+/**
+ * removes @tv from @gl Additionally removes TopicGroup
+ * stored in @tv from list of groups stored in this widget
+ */
 void group_delete (TopicView *tv, GroupList *gl);
+/**
+ * emits "subwidget_opened" and requests widget representing TopicGroup
+ * stored in @tv to draw over @gl
+ */
 void group_open (TopicView *tv, GroupList *gl);
+/**
+ * callback of "quit" signal from TopicView it created priorly
+ */
 void group_closed (GroupWidget *gw, GroupList *gl);
+/**
+ * creates new TopicGroup and TopicView. adds the latter to
+ * the list of displayed topic groups
+ */
 void group_list_create_group (GtkWidget *widget, GroupList *gl);
+/**
+ * callback of "clicked" signal from exit button
+ * requests to be closed by parent widget
+ */
 void group_list_exit (GtkWidget *widget, GroupList *gl);
 
 enum {

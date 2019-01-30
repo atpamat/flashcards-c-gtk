@@ -35,6 +35,17 @@ G_BEGIN_DECLS
 typedef struct _GroupList GroupList;
 typedef struct _GroupListClass GroupListClass;
 
+/**
+ * GroupList is a widget displaying a list of all stored TopicGroup objects
+ * Allows for creation of new TopicGroups
+ * 
+ * Signals:
+ * "quit": emitted when user presses exit button
+ * "subwidget_opened": emitted when GroupList creates 
+ * a widget that should display over it. Should be preceded
+ * by a call to add_new_focused_child_to_queue() from
+ * config module (TEMP hack)
+ */
 struct _GroupList {
     GtkBox parent_instance;
     
@@ -51,6 +62,13 @@ struct _GroupListClass {
 };
 
 GType           group_list_get_type(void) G_GNUC_CONST;
+
+/**
+ * group_list_new:
+ * @tree: set of TopicGroup objects to be displayed by
+ * this GroupList
+ * \returns new GroupList object
+ */
 GtkWidget*      group_list_new        (GTree     *tree);
 
 G_END_DECLS

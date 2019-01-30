@@ -36,6 +36,17 @@ G_BEGIN_DECLS
 typedef struct _FlashcardWidget FlashcardWidget;
 typedef struct _FlashcardWidgetClass FlashcardWidgetClass;
 
+/**
+ * FlashcardWidget is a widget displaying Flashcard in Quiz.
+ * Initially shows only obverse side along with front image
+ * after interaction shows reverse side.
+ * Assigns score based on whether user correctly knew the
+ * answer to the obverse side.
+ *
+ * Signals:
+ * "score_assigned": emitted when Flashcard represented by this
+ * widget is scored
+ */
 struct _FlashcardWidget {
     GtkBox parent_instance;
 
@@ -59,10 +70,28 @@ struct _FlashcardWidgetClass {
 };
 
 GType           flashcard_widget_get_type(void) G_GNUC_CONST;
+
+/**
+ * flashcard_widget_new:
+ * @fc: Flashcard which will be represented by this widget
+ * \return new FlashcardWidget object showing @fc
+ */
 GtkWidget*      flashcard_widget_new  (Flashcard        *fc);
 
+/**
+ * flashcard_widget_set:
+ * @fcwidget: FlashcardWidget instance to modify
+ * @fc: Flashcard to be displayed by @fcwidget
+ *
+ * Changes displayed Flashcard by @fcwidget to @fc
+ */
 void            flashcard_widget_set  (FlashcardWidget  *fcwidget,
                                        Flashcard        *fc);
+
+/**
+ * flashcard_widget_free:
+ * frees space allocated to @fcwidget
+ */
 void            flashcard_widget_free (FlashcardWidget  *fcwidget);
 
 G_END_DECLS

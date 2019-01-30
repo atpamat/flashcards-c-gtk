@@ -37,6 +37,10 @@ typedef struct _WidgetStackClass WidgetStackClass;
  * WidgetStack provides an easy way for full-window widgets
  * to create full-window children. Closing child widget
  * automatically reopens the parent widget.
+ *
+ * Signals:
+ * "emptied" - is emitted when last widget has been removed
+ * from the stack
  */
 struct _WidgetStack {
     GtkStack parent_instance;

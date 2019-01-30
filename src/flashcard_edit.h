@@ -34,6 +34,15 @@ G_BEGIN_DECLS
 typedef struct _FlashcardEdit FlashcardEdit;
 typedef struct _FlashcardEditClass FlashcardEditClass;
 
+/**
+ * FlashcardEdit is a widget that displays the preview of a Flashcard
+ * and allows its' edition.
+ *
+ * Signals:
+ * "flashcard_edited": emitted when user approves modification of
+ * flashcard
+ * "flashcard_delete": emitted when user requests deletion of a flashcard
+ */
 struct _FlashcardEdit {
     GtkBox parent_instance;
     
@@ -64,9 +73,13 @@ struct _FlashcardEditClass {
 };
 
 GType           flashcard_edit_type(void) G_GNUC_CONST;
-GtkWidget*      flashcard_edit_new        (Flashcard *f);
 
-void            flashcard_edit_update     (FlashcardEdit *fe);
+/**
+ * flashcard_edit_new:
+ * @f: flashcard which shall be represented by FlashcardEdit widget
+ * \return new FlashcardEdit object
+ */
+GtkWidget*      flashcard_edit_new        (Flashcard *f);
 
 G_END_DECLS
 
