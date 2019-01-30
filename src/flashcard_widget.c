@@ -15,6 +15,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+#include "gdk/gdk.h"
+
 #include "flashcard_widget.h"
 #include "file_management.h"
 
@@ -80,10 +82,12 @@ static void flashcard_widget_init(FlashcardWidget *fcwidget) {
     GtkWidget *tmp = gtk_scrolled_window_new (NULL, NULL);
     gtk_scrolled_window_set_policy(tmp, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
     gtk_scrolled_window_set_propagate_natural_height(tmp, TRUE);
+    gtk_widget_set_hexpand (GTK_WIDGET(tmp), FALSE);
     gtk_box_pack_start (GTK_BOX (fcwidget), tmp, FALSE, FALSE, 0);
     gtk_widget_show (tmp);
 
     GtkWidget *tmpbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+    gtk_widget_set_hexpand (GTK_WIDGET(tmpbox), FALSE);
     gtk_container_add (GTK_CONTAINER (tmp), tmpbox);
     gtk_widget_show(tmpbox);
 
@@ -115,6 +119,8 @@ static void flashcard_widget_init(FlashcardWidget *fcwidget) {
         G_CALLBACK (answer_correct), fcwidget);
     g_signal_connect (fcwidget->wro_butt, "clicked",
         G_CALLBACK (answer_incorrect), fcwidget);
+    g_signal_connect(GTK_CONTAINER(tmp), "check-resize",
+		   G_CALLBACK(resize_image), (gpointer) fcwidget->image);
 
     gtk_widget_hide(fcwidget->cor_butt);
     gtk_widget_hide(fcwidget->wro_butt);
@@ -126,6 +132,7 @@ static void flashcard_widget_init(FlashcardWidget *fcwidget) {
         FALSE, FALSE, 0);
     gtk_widget_show(fcwidget->action_bar);
 }
+
 
 GtkWidget* flashcard_widget_new(Flashcard *fc) {
     GtkWidget* widget = g_object_new (TYPE_FLASHCARD_WIDGET, 0);
@@ -151,7 +158,9 @@ void show_reverse(GtkWidget *widget, FlashcardWidget *fcwidget) {
     if (fcwidget->flashcard->image_flags & HAS_REVERSE_IMAGE &&
         get_filepath(filepath, fcwidget->flashcard->rimage->str) == TRUE) {
         gtk_image_set_from_file (GTK_IMAGE (fcwidget->rimage), filepath->str);
+        gtk_widget_set_hexpand (GTK_WIDGET(fcwidget->rimage), FALSE);
         gtk_widget_show(fcwidget->rimage);
+        resize_image (fcwidget, fcwidget->rimage);
     }
     g_string_free (filepath, TRUE);
     gtk_widget_show (fcwidget->cor_butt);
@@ -202,18 +211,22 @@ void flashcard_widget_set (FlashcardWidget *fcwidget, Flashcard *fc) {
         get_filepath(filepath, fc->image->str) == TRUE) {
         gtk_image_set_from_file (GTK_IMAGE (fcwidget->image), filepath->str);
         gtk_widget_show(fcwidget->image);
+        resize_image(fcwidget, fcwidget->image);
     }
     g_string_free (filepath, TRUE);
 }
 
-void resize_image(GtkWidget *window, GtkWidget *widget) {
-    /*
-    gtk_widget_set_size_request(widget, o
-    GdkPixbuf *pixbuf = gtk_image_get_pixbuf(GTK_IMAGE(widget));
-    if (pixbuf == NULL) return;
-    GtkAllocation *alloc;
-    gtk_widget_get_allocation(widget, alloc);
-    pixbuf = gdk_pixbuf_scale_simple(pixbuf, gtk_widget_get_preferred_width(widget), gtk_widget_get_preferred_height(widget), GDK_INTERP_BILINEAR);
-    gtk_image_set_from_pixbuf(GTK_IMAGE(widget), pixbuf);
-    */
+void resize_image(GtkWidget *window, GtkWidget *image) {
+    gint width = gtk_widget_get_allocated_width (window) * 0.8;
+    GdkPixbuf *pixbuf = gtk_image_get_pixbuf (GTK_IMAGE (image));
+    gint iwidth = gdk_pixbuf_get_width(pixbuf);
+    if (width < iwidth) {
+        gint scaled_height = gdk_pixbuf_get_height(pixbuf);
+        scaled_height = width*scaled_height/iwidth;
+        GdkPixbuf *newpixbuf;
+        newpixbuf = gdk_pixbuf_scale_simple(pixbuf,
+            width, scaled_height, GDK_INTERP_BILINEAR);
+        gtk_image_set_from_pixbuf(GTK_IMAGE (image), newpixbuf);
+        g_object_unref(newpixbuf);
+    }
 }

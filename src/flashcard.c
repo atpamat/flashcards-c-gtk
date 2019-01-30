@@ -24,8 +24,8 @@
 Flashcard *flashcard_new_with_id(guint id) {
     Flashcard *flash = g_new(Flashcard, 1);
     flash->id = id;
-    flash->obverse = g_string_new ("");
-    flash->reverse = g_string_new ("");
+    flash->obverse = g_string_new ("Empty flashcard");
+    flash->reverse = g_string_new ("Reverse");
     flash->image = g_string_new ("");
     flash->rimage = g_string_new ("");
     flash->image_flags = 0;
