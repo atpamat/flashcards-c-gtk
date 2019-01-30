@@ -25,16 +25,18 @@
 //@TEMP
 static void print_hello (GroupWidget *flashcard_group, GtkWidget *window) {
     database_save(topic_tree);
-    gtk_widget_hide(flashcard_group);
+    gtk_widget_hide(GTK_WIDGET (flashcard_group));
     sqlite3_shutdown();
 }
 void main_test(GtkWidget *window) {
-sqlite3_initialize();
+    sqlite3_initialize();
     database_init("database.db");
     topic_tree = database_read();
     if (topic_tree == NULL) return;
     gtk_widget_set_hexpand (GTK_WIDGET(window), TRUE);
     gtk_widget_set_vexpand (GTK_WIDGET(window), TRUE);
+
+    gl = group_list_new(topic_tree);
     /*
     tg = topic_group_new();
     flash = flashcard_new();
@@ -47,18 +49,20 @@ sqlite3_initialize();
     flashcard_set_score(flash, 20);
     topic_group_add_flashcard(tg, flash);
     */
+    /*
     guint id = 1;
     tg = g_tree_lookup (topic_tree, &id);
     if (tg == NULL) {tg = topic_group_new();
         g_tree_insert (topic_tree, &(tg->id), tg);
     }
+    */
 
-    flashcard_group = group_widget_new(tg);
+    //flashcard_group = group_widget_new(tg);
     gtk_widget_set_hexpand (GTK_WIDGET(window), TRUE);
-    gtk_container_add (GTK_CONTAINER (window), flashcard_group);
-    g_signal_connect (flashcard_group, "group_closed",
+    gtk_container_add (GTK_CONTAINER (window), gl);
+    g_signal_connect (gl, "closed",
         G_CALLBACK (print_hello), window);
-    gtk_widget_show (flashcard_group);
+    gtk_widget_show (gl);
     
     /*
     quiz = quiz_new (tg, 5);

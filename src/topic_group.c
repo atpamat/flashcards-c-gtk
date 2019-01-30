@@ -44,6 +44,8 @@ TopicGroup* topic_group_new() {
 TopicGroup* topic_group_new_with_id (guint id) {
     TopicGroup *t = g_new(TopicGroup, 1);
     t->id = id; 
+    t->name = g_string_new("");
+    t->desc = g_string_new("");
     t->flashcards = g_tree_new (&flashcards_compare_by_id);
     t->size = 0;
     return t;
@@ -58,11 +60,11 @@ void topic_group_destory (TopicGroup *t) {
 }
 
 void topic_group_set_name (TopicGroup *t, const gchar *s) {
-    t->name = g_string_new (s);
+    g_string_assign (t->name, s);
 }
 
 void topic_group_set_description (TopicGroup *t, const gchar *s) {
-    t->desc = g_string_new (s);
+    g_string_assign (t->desc, s);
 }
 
 void topic_group_add_flashcard (TopicGroup *t, Flashcard *f) {

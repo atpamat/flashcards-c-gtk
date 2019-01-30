@@ -24,12 +24,14 @@
 // @TEMP
 #include "flashcard.h"
 #include "topic_group.h"
+#include "group_list.h"
 GtkWidget *main_window, *button, *button_box;
 GtkWidget *flashcard_group;
 GtkWidget *quiz;
 TopicGroup *tg;
 GTree *topic_tree;
 Flashcard *flash;
+GroupList *gl;
 
 /** \brief Main window widget
  */

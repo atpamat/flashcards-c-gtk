@@ -140,10 +140,11 @@ void group_widget_create_flashcard (GtkWidget *widget, GroupWidget *gw) {
 }
 
 void group_widget_take_quiz (GtkWidget *widget, GroupWidget *gw) {
+    if (gw->topic_group->size == 0) return;
     GtkWidget *quiz = quiz_new (gw->topic_group, 5);
     gtk_widget_hide (gw->header_bar);
     gtk_widget_hide (gw->scrollbox);
-    gtk_box_pack_start (GTK_BOX (gw), quiz, FALSE, FALSE, 0);
+    gtk_box_pack_start (GTK_BOX (gw), quiz, TRUE, TRUE, 0);
     gtk_widget_show (quiz);
     g_signal_connect (quiz, "quiz_finished",
         G_CALLBACK(group_widget_finish_quiz), gw);

@@ -169,7 +169,7 @@ gboolean traverse_groups(gpointer key, gpointer value, gpointer data) {
     sqlite3_stmt *stmt;
     sqlite3_exec(db, g_strdup_printf("INSERT INTO topic_groups\
         (id, name, description) VALUES ('%d', '%s', '%s')",
-        tg->id, tg->name, tg->desc), NULL, &stmt, NULL);
+        tg->id, tg->name->str, tg->desc->str), NULL, &stmt, NULL);
     group_db gd = {tg, db};
     for_flashcard_in_topic_group(tg, &flashcard_traverse, &gd);
     return FALSE;

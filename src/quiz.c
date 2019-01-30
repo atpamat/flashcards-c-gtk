@@ -63,6 +63,8 @@ static void quiz_class_init(QuizClass *klass) {
 static void quiz_init(Quiz *quiz) {
     gtk_orientable_set_orientation (GTK_ORIENTABLE (quiz),
                                     GTK_ORIENTATION_VERTICAL);
+    gtk_widget_set_hexpand (GTK_WIDGET(quiz), TRUE);
+    gtk_widget_set_vexpand (GTK_WIDGET(quiz), TRUE);
 
     quiz->topic_group = NULL;
     quiz->name = g_string_new ("");
@@ -124,6 +126,8 @@ void flashcard_scored (GtkWidget *widget, Quiz *quiz) {
     quiz_set_current_flashcard(quiz, random_chooser_get(quiz->random_pool));
     if (++quiz->answered >= quiz->questions_count)
         quiz_ended(quiz);
+    gtk_header_bar_set_subtitle (GTK_HEADER_BAR(quiz->header_bar),
+        g_strdup_printf("%d/%d", quiz->answered, quiz->questions_count));
 }
 
 void add_flashcard_to_random_pool(Flashcard *f, gpointer data) {

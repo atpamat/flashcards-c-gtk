@@ -35,7 +35,7 @@ static void activate (GtkApplication* app, gpointer user_data) {
     gtk_widget_show (main_window);
 
     gtk_window_set_title (GTK_WINDOW (window), "Flashcards");
-    gtk_window_set_default_size (GTK_WINDOW (window), 200, 200);
+    gtk_window_set_default_size (GTK_WINDOW (window), 1024, 800);
     gtk_widget_show (window);
 }
 
