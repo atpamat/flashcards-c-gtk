@@ -20,7 +20,7 @@
 #include "flashcard_edit.h"
 #include "quiz.h"
 #include "config.h" // TEMP hack
-#include "external_data.h" // TEMP
+#include "external_data.h"
 
 void group_widget_add_flashcard (Flashcard *f, gpointer gwp);
 void group_widget_delete_flashcard (FlashcardEdit *fe, GroupWidget *gw);
@@ -28,6 +28,7 @@ void group_widget_flashcard_edited( FlashcardEdit *fe, GroupWidget *gw);
 void group_widget_create_flashcard (GtkWidget *widget, GroupWidget *gw);
 void group_widget_take_quiz (GtkWidget *widget, GroupWidget *gw);
 void group_widget_finish_quiz (GtkWidget *widget, GroupWidget *gw);
+void group_widget_import_data (GtkWidget *widget, GroupWidget *gw);
 void group_widget_exit (GtkWidget *widget, GroupWidget *gw);
 
 enum {
@@ -86,6 +87,9 @@ static void group_widget_init(GroupWidget *gw) {
     gw->quiz_butt = gtk_button_new_with_label ("Take Quiz");
     gtk_header_bar_pack_end (GTK_HEADER_BAR (gw->header_bar), gw->quiz_butt);
     gtk_widget_show (gw->quiz_butt);
+    gw->ext_butt = gtk_button_new_with_label ("Import");
+    gtk_header_bar_pack_end (GTK_HEADER_BAR (gw->header_bar), gw->ext_butt);
+    gtk_widget_show (gw->ext_butt);
     gw->scrollbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 4); 
 
     GtkWidget *tmp = gtk_scrolled_window_new(NULL, NULL);
@@ -107,12 +111,13 @@ static void group_widget_init(GroupWidget *gw) {
         G_CALLBACK(group_widget_create_flashcard), gw);
     g_signal_connect (gw->quiz_butt, "clicked",
         G_CALLBACK(group_widget_take_quiz), gw);
+    g_signal_connect (gw->ext_butt, "clicked",
+        G_CALLBACK(group_widget_import_data), gw);
 }
 
 GtkWidget* group_widget_new (TopicGroup *tg) {
     GtkWidget *widget = g_object_new (TYPE_GROUP_WIDGET, 0);
     GroupWidget *gw = GROUP_WIDGET (widget);
-    import_from_file("/home/paul/.flashcardsi308/test.txt", tg);
 
     group_widget_set (gw, tg);
     
@@ -168,6 +173,29 @@ void group_widget_finish_quiz (GtkWidget *widget, GroupWidget *gw) {
     gtk_widget_show (gw->scrollbox);
     gtk_widget_destroy (widget);
     // update all flashcards
+}
+
+void group_widget_import_data_response (GtkDialog *dia, gint res, gpointer data) {
+    g_print ("response is %d\n", res);
+    GroupWidget *gw = (GroupWidget*)data;
+    if (res == -3) {
+        GtkFileChooser *chooser = GTK_FILE_CHOOSER (dia);
+        gchar *filepath = gtk_file_chooser_get_filename (chooser);
+        import_from_file(filepath, gw->topic_group);
+    }
+    gtk_widget_destroy (GTK_WIDGET (dia));
+}
+
+void group_widget_import_data (GtkWidget *widget, GroupWidget *gw) {
+    GtkDialog *file_dialog = gtk_file_chooser_dialog_new
+        ("Select file to import", gw, GTK_FILE_CHOOSER_ACTION_OPEN, ("_Cancel"),
+                                      GTK_RESPONSE_CANCEL,
+                                      ("_Open"),
+                                      GTK_RESPONSE_ACCEPT,
+                                      NULL);
+    gtk_widget_show (GTK_WIDGET (file_dialog));
+    g_signal_connect (GTK_DIALOG (file_dialog), "response",
+        G_CALLBACK (group_widget_import_data_response), gw);
 }
 
 void group_widget_exit (GtkWidget *widget, GroupWidget *gw) {
