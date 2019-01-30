@@ -24,15 +24,44 @@
 #include "flashcard.h"
 #include "topic_group.h"
 
-typedef struct _DB DB;
+/**
+ * This module provides an interface for working with sqlite3
+ * It currently is prone to SQL-injections.
+ */
 
+/**
+ * database_init:
+ * @name: path relative to the application directory in $HOME
+ *
+ * Creates appropriate tables in database if they don't exist yet.
+ */
+void database_init(gchar *name);
 
-gchar *dbpath;
-gboolean dbexists;
+/**
+ * database_open:
+ * @name: same as in database_init()
+ * \returns sqlite3 connection to database in specified file
+ *
+ * If the file doesn't exist yet database_open() creates it
+ * if possible.
+ */
+sqlite3* database_open(gchar *name);
 
-void database_init();
-sqlite3* database_open();
+/**
+ * database_read:
+ * \return a GTree object representing all topic groups
+ * with flashcards they store
+ */
 GTree* database_read();
+
+/**
+ * database_save:
+ * @topic_groups: GTree object to be saved in database
+ * \return whether the operation was successful
+ *
+ * saves groups and flashcards stored in @topic_groups
+ * into default database
+ */
 gboolean database_save(GTree *topic_groups);
 
 #endif // DATABASE_H

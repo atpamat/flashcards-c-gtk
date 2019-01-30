@@ -33,6 +33,11 @@ G_BEGIN_DECLS
 typedef struct _WidgetStack WidgetStack;
 typedef struct _WidgetStackClass WidgetStackClass;
 
+/**
+ * WidgetStack provides an easy way for full-window widgets
+ * to create full-window children. Closing child widget
+ * automatically reopens the parent widget.
+ */
 struct _WidgetStack {
     GtkStack parent_instance;
     guint size;
@@ -42,7 +47,24 @@ struct _WidgetStackClass {
     GtkStackClass parent_class;
 };
 
+/**
+ * widget_stack_new:
+ * Creates a new WidgetStack.
+ *
+ * \return new WidgetStack
+ */
 GtkWidget* widget_stack_new();
+
+/**
+ * widget_stack_add_child:
+ * @stack: WidgetStack to which @widget will be added
+ * @widget: a GtkWidget. In order to remove it from stack it must
+ * send 'quit' signal. In order to push new widgets to the stack
+ * it requires 'subwidget_added' signal.
+ *
+ * Causes @widget to take over the whole viewport of @stack until
+ * it emits 'quit' signal
+ */
 void widget_stack_add_child(WidgetStack *stack, GtkWidget *widget);
 
 G_END_DECLS

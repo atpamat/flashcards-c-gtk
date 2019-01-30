@@ -22,6 +22,18 @@
 
 #include "topic_group.h"
 
+/**
+ * import_from_file:
+ * @filename: textfile describing flashcards
+ * @tg: TopicGroup to which flashcards should be added
+ *
+ * File contents should adhere to following rules:
+ * first line contains single number between 0-10
+ * which is the number of flashcards that will follow
+ * respective groups of lines start with two numbers
+ * (on separate lines) which specify the amount of
+ * lines that obverse and reverse of the flashcard take
+ */
 void import_from_file(gchar *filename, TopicGroup *tg);
 
 #endif //EXTERNAL_DATA_H
