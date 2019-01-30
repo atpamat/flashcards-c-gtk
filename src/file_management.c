@@ -89,7 +89,7 @@ gboolean create_file(GString *filepath, gchar *filename) {
     
     create_file_clean:
     g_object_unref (f);
-    return status; // @TODO create file
+    return status; 
 }
 
 void remove_file(gchar *filename) {

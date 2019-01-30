@@ -35,7 +35,6 @@ void destroy (GtkWidget *widget, gpointer *data) {
 }
 
 static void activate (GtkApplication* app, gpointer user_data) {
-    file_management_setup();
     GtkWidget *window;
 
     window = gtk_application_window_new (app);
@@ -43,6 +42,7 @@ static void activate (GtkApplication* app, gpointer user_data) {
     gtk_container_add (GTK_CONTAINER(window), main_window);
     gtk_widget_show (main_window);
 
+    file_management_setup();
     sqlite3_initialize();
     database_init("database.db");
     topic_tree = database_read();

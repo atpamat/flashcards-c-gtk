@@ -20,6 +20,7 @@
 #include "flashcard_edit.h"
 #include "quiz.h"
 #include "config.h" // TEMP hack
+#include "external_data.h" // TEMP
 
 void group_widget_add_flashcard (Flashcard *f, gpointer gwp);
 void group_widget_delete_flashcard (FlashcardEdit *fe, GroupWidget *gw);
@@ -111,6 +112,7 @@ static void group_widget_init(GroupWidget *gw) {
 GtkWidget* group_widget_new (TopicGroup *tg) {
     GtkWidget *widget = g_object_new (TYPE_GROUP_WIDGET, 0);
     GroupWidget *gw = GROUP_WIDGET (widget);
+    import_from_file("/home/paul/.flashcardsi308/test.txt", tg);
 
     group_widget_set (gw, tg);
     
