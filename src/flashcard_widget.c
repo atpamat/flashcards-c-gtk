@@ -69,7 +69,9 @@ static void flashcard_widget_init(FlashcardWidget *fcwidget) {
 
     fcwidget->flashcard = NULL;
     fcwidget->obverse = gtk_label_new (NULL);
+    gtk_label_set_line_wrap(GTK_LABEL (fcwidget->obverse), TRUE);
     fcwidget->reverse = gtk_label_new (NULL);
+    gtk_label_set_line_wrap(GTK_LABEL (fcwidget->reverse), TRUE);
     fcwidget->image = gtk_image_new ();
     fcwidget->rimage = gtk_image_new ();
 

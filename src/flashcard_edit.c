@@ -85,6 +85,7 @@ static void flashcard_edit_init(FlashcardEdit *fe) {
     fe->progress_bar = gtk_level_bar_new_for_interval (0.0, 100.0);
     fe->progress_label = gtk_label_new ("");
     fe->details = gtk_label_new ("");
+    gtk_label_set_line_wrap(GTK_LABEL (fe->details), TRUE);
     fe->buttons_box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 4);
     fe->edit_button = gtk_button_new_with_label ("Edit");
     fe->del_button = gtk_button_new_with_label ("Delete");
@@ -142,11 +143,15 @@ static void flashcard_edit_init(FlashcardEdit *fe) {
     gtk_box_pack_start(GTK_BOX (fe->edit_box), tempview, FALSE, FALSE, 0);
     gtk_widget_show (tempview);
     temp = gtk_text_view_new_with_buffer (fe->obverse);
+    gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW (temp), GTK_WRAP_WORD);
+    gtk_widget_set_hexpand (GTK_WIDGET (temp), TRUE);
     gtk_widget_set_hexpand (GTK_WIDGET(temp), TRUE);
     gtk_box_pack_start(GTK_BOX (tempview), temp, FALSE, FALSE, 0);
     gtk_widget_show (temp);
     gtk_widget_set_hexpand (GTK_WIDGET(temp), TRUE);
     temp = gtk_text_view_new_with_buffer (fe->reverse);
+    gtk_widget_set_hexpand (GTK_WIDGET (temp), TRUE);
+    gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW (temp), GTK_WRAP_WORD);
     gtk_box_pack_start(GTK_BOX (tempview), temp, FALSE, FALSE, 0);
     gtk_widget_show (temp);
     tempview = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);

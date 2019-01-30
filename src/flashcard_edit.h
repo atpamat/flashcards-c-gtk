@@ -39,6 +39,7 @@ struct _FlashcardEdit {
     
     Flashcard *flash;
 
+    GtkWidget *widget_stack;
     GtkWidget *preview_box;
     GtkWidget *mem_box;
     GtkWidget *progress_bar;
