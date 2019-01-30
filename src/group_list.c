@@ -18,6 +18,7 @@
 #include "group_list.h"
 #include "group_widget.h"
 #include "topic_view.h"
+#include  "config.h" // TEMP hack
 
 gboolean group_list_add_group(gpointer id, gpointer topic, gpointer widget);
 void group_delete (TopicView *tv, GroupList *gl);
@@ -130,17 +131,19 @@ void group_delete (TopicView *tv, GroupList *gl) {
 }
 
 void group_closed (GroupWidget *gw, GroupList *gl) {
-    gtk_widget_show (gl->scrollbox);
-    gtk_widget_show (gl->header_bar);
-    gtk_widget_destroy(gw);
+    //gtk_widget_show (gl->scrollbox);
+    //gtk_widget_show (gl->header_bar);
+    //gtk_widget_destroy(gw);
 }
 
 void group_open (TopicView *tv, GroupList *gl) {
-    gtk_widget_hide (gl->scrollbox);
-    gtk_widget_hide (gl->header_bar);
+    //gtk_widget_hide (gl->scrollbox);
+    //gtk_widget_hide (gl->header_bar);
     GroupWidget *gw = group_widget_new(tv->group);
-    gtk_box_pack_start(GTK_BOX(gl), gw, TRUE, TRUE, 0);
-    gtk_widget_show(gw);
+    add_new_focused_child_to_queue(gw); // TEMP hack
+    g_signal_emit (gl, group_list_signals[SUBWIDGET_OPENED], 0);
+    //gtk_box_pack_start(GTK_BOX(gl), gw, TRUE, TRUE, 0);
+    //gtk_widget_show(gw);
     g_signal_connect(gw, "quit", G_CALLBACK(group_closed), gl);
 }
 

@@ -16,8 +16,10 @@
 */
 
 #include "window.h"
+#include "config.h" // TEMP hack
 
 void widget_stack_remove_child (GtkWidget *child, GtkWidget *stack_w);
+void widget_stack_child_opened_subwidget (GtkWidget *child, GtkWidget *stack_w);
 
 enum {
     STACK_EMPTIED,
@@ -67,6 +69,8 @@ void widget_stack_add_child (WidgetStack *stack, GtkWidget *widget) {
     gtk_stack_set_visible_child_name (GTK_STACK (stack), tag);
     g_signal_connect (widget, "quit",
         G_CALLBACK(widget_stack_remove_child), stack);
+    g_signal_connect (widget, "subwidget_opened",
+        G_CALLBACK(widget_stack_child_opened_subwidget), stack);
 
     g_free (tag);
 }
@@ -90,4 +94,10 @@ void widget_stack_remove_child (GtkWidget *child, GtkWidget *stack_w) {
         return;
     }
     gtk_stack_set_visible_child (GTK_STACK (stack), child);
+}
+
+void widget_stack_child_opened_subwidget (GtkWidget *child, GtkWidget *stack_w){
+    WidgetStack *stack = WIDGET_STACK (stack_w);
+    GtkWidget *widget = remove_focused_child_from_queue();//TEMP hack
+    widget_stack_add_child(stack, widget);
 }

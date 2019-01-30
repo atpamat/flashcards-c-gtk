@@ -20,7 +20,6 @@
 guint lst_flash = 0;
 guint lst_group = 0;
 
-// @TODO determine which id was used last from database
 guint flashcard_new_id() {
     return ++lst_flash;
 }
@@ -35,4 +34,20 @@ void set_last_flash(guint id) {
 
 void set_last_group(guint id) {
     lst_group = id;
+}
+
+
+// TEMPORARY HACK
+GQueue *queue;
+void init_subwidget_queue() {
+    queue = g_queue_new();
+}
+void free_subwidget_queue() {
+    g_queue_free(queue);
+}
+void add_new_focused_child_to_queue(gpointer widget) {
+    g_queue_insert_after(queue, NULL, widget);
+}
+gpointer remove_focused_child_from_queue () {
+    return g_queue_pop_head (queue);
 }

@@ -25,4 +25,10 @@ guint topic_group_new_id();
 void set_last_flash(guint id);
 void set_last_group(guint id);
 
+// TEMPORARY HACK
+void init_subwidget_queue();
+void free_subwidget_queue();
+void add_new_focused_child_to_queue (gpointer widget);
+gpointer remove_focused_child_from_queue ();
+
 #endif // CONFIG_H

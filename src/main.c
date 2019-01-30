@@ -20,6 +20,7 @@
 #include "window.h"
 #include "file_management.h"
 #include "database.h"
+#include "config.h" // TEMP hack
 
 #include "topic_group.h"
 #include "group_list.h"
@@ -27,6 +28,7 @@
 GTree *topic_tree;
 
 void destroy (GtkWidget *widget, gpointer *data) {
+    free_subwidget_queue();//TEMP hack
     database_save(topic_tree);
     sqlite3_shutdown();
     g_application_quit (G_APPLICATION (data) );
@@ -44,6 +46,7 @@ static void activate (GtkApplication* app, gpointer user_data) {
     sqlite3_initialize();
     database_init("database.db");
     topic_tree = database_read();
+    init_subwidget_queue();//TEMP hack
     if (topic_tree == NULL) {
         gtk_main_quit();
         return;

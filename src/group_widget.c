@@ -19,6 +19,7 @@
 #include "flashcard.h"
 #include "flashcard_edit.h"
 #include "quiz.h"
+#include "config.h" // TEMP hack
 
 void group_widget_add_flashcard (Flashcard *f, gpointer gwp);
 void group_widget_delete_flashcard (FlashcardEdit *fe, GroupWidget *gw);
@@ -151,10 +152,12 @@ void group_widget_create_flashcard (GtkWidget *widget, GroupWidget *gw) {
 void group_widget_take_quiz (GtkWidget *widget, GroupWidget *gw) {
     if (gw->topic_group->size == 0) return;
     GtkWidget *quiz = quiz_new (gw->topic_group, 5);
-    gtk_widget_hide (gw->header_bar);
-    gtk_widget_hide (gw->scrollbox);
-    gtk_box_pack_start (GTK_BOX (gw), quiz, TRUE, TRUE, 0);
-    gtk_widget_show (quiz);
+    //gtk_widget_hide (gw->header_bar);
+    //gtk_widget_hide (gw->scrollbox);
+    //gtk_box_pack_start (GTK_BOX (gw), quiz, TRUE, TRUE, 0);
+    //gtk_widget_show (quiz);
+    add_new_focused_child_to_queue(quiz); // TEMP hack
+    g_signal_emit (gw, group_widget_signals[SUBWIDGET_OPENED], 0);
     g_signal_connect (quiz, "quit", G_CALLBACK(group_widget_finish_quiz), gw);
 }
 

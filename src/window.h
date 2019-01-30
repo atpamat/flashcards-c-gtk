@@ -27,7 +27,7 @@ G_BEGIN_DECLS
 #define WIDGET_STACK(obj)               (G_TYPE_CHECK_INSTANCE_CAST ((obj), TYPE_WIDGET_STACK, WidgetStack))
 #define WIDGET_STACK_CLASS(klass)       (G_TYPE_CHECK_CLASS_CAST ((klass), TYPE_WIDGET_STACK, WidgetStackClass))
 #define IS_WIDGET_STACK(obj)            (G_TYPE_CHECK_INSTANCE_TYPE ((obj), TYPE_WIDGET_STACK))
-#define IS_WIDTGET_STACK_CLASS(klass)   (G_TYPE_CHECK_CLASS_TYPE ((klass), TYPE_WIDGET_STACK))
+#define IS_WIDGET_STACK_CLASS(klass)    (G_TYPE_CHECK_CLASS_TYPE ((klass), TYPE_WIDGET_STACK))
 #define WIDGET_STACK_GET_CLASS(obj)     (G_TYPE_INSTANCE_GET_CLASS ((obj), TYPE_WIDGET_STACK, WidgetStackClass))
 
 typedef struct _WidgetStack WidgetStack;
