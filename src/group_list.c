@@ -28,6 +28,7 @@ void group_list_exit (GtkWidget *widget, GroupList *gl);
 
 enum {
     LIST_EXIT,
+    SUBWIDGET_OPENED,
     LAST_SIGNAL
 };
 
@@ -43,7 +44,15 @@ static void group_list_class_init(GroupListClass *klass) {
     widget_class = (GtkWidgetClass*) klass;
 
     group_list_signals[LIST_EXIT] =
-        g_signal_new ("closed",
+        g_signal_new ("quit",
+                      G_OBJECT_CLASS_TYPE (gobject_class),
+                      G_SIGNAL_RUN_FIRST | G_SIGNAL_ACTION,
+                      0,
+                      NULL, NULL,
+                      NULL,
+                      G_TYPE_NONE, 0);
+    group_list_signals[SUBWIDGET_OPENED] =
+        g_signal_new ("subwidget_opened",
                       G_OBJECT_CLASS_TYPE (gobject_class),
                       G_SIGNAL_RUN_FIRST | G_SIGNAL_ACTION,
                       0,
@@ -132,7 +141,7 @@ void group_open (TopicView *tv, GroupList *gl) {
     GroupWidget *gw = group_widget_new(tv->group);
     gtk_box_pack_start(GTK_BOX(gl), gw, TRUE, TRUE, 0);
     gtk_widget_show(gw);
-    g_signal_connect(gw, "group_closed", G_CALLBACK(group_closed), gl);
+    g_signal_connect(gw, "quit", G_CALLBACK(group_closed), gl);
 }
 
 void group_list_create_group (GtkWidget *widget, GroupList *gl) {

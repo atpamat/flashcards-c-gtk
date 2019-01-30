@@ -28,6 +28,7 @@ void quiz_set_current_flashcard (Quiz *q, Flashcard *f);
 
 enum {
     QUIZ_FINISHED,
+    SUBWIDGET_OPENED,
     LAST_SIGNAL
 };
 
@@ -49,7 +50,15 @@ static void quiz_class_init(QuizClass *klass) {
      * Emitted when all flashcards are reviewed and user exits the quiz
      */
     quiz_signals[QUIZ_FINISHED] =
-        g_signal_new ("quiz_finished",
+        g_signal_new ("quit",
+                      G_OBJECT_CLASS_TYPE (gobject_class),
+                      G_SIGNAL_RUN_FIRST | G_SIGNAL_ACTION,
+                      0,
+                      NULL, NULL,
+                      NULL,
+                      G_TYPE_NONE, 0);
+    quiz_signals[SUBWIDGET_OPENED] =
+        g_signal_new ("subwidget_opened",
                       G_OBJECT_CLASS_TYPE (gobject_class),
                       G_SIGNAL_RUN_FIRST | G_SIGNAL_ACTION,
                       0,

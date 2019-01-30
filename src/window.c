@@ -16,76 +16,78 @@
 */
 
 #include "window.h"
-#include "flashcard_edit.h"
-#include "quiz.h"
-#include "topic_group.h"
-#include "group_widget.h"
-#include "database.h"
 
-//@TEMP
-static void print_hello (GroupWidget *flashcard_group, GtkWidget *window) {
-    database_save(topic_tree);
-    gtk_widget_hide(GTK_WIDGET (flashcard_group));
-    sqlite3_shutdown();
+void widget_stack_remove_child (GtkWidget *child, GtkWidget *stack_w);
+
+enum {
+    STACK_EMPTIED,
+    LAST_SIGNAL
+};
+
+static guint widget_stack_signals[LAST_SIGNAL] = { 0 };
+
+G_DEFINE_TYPE (WidgetStack, widget_stack, GTK_TYPE_STACK)
+
+static void widget_stack_class_init (WidgetStackClass *klass) {
+    GObjectClass *gobject_class;
+    GtkWidgetClass *widget_class;
+
+    gobject_class = G_OBJECT_CLASS (klass);
+    widget_class = (GtkWidgetClass*) klass;
+
+    widget_stack_signals[STACK_EMPTIED] =
+        g_signal_new ("emptied",
+                      G_OBJECT_CLASS_TYPE (gobject_class),
+                      G_SIGNAL_RUN_FIRST | G_SIGNAL_ACTION,
+                      0,
+                      NULL, NULL,
+                      NULL,
+                      G_TYPE_NONE, 0);
+
+    gtk_widget_class_set_css_name (widget_class, "widget_stack");
 }
-void main_test(GtkWidget *window) {
-    sqlite3_initialize();
-    database_init("database.db");
-    topic_tree = database_read();
-    if (topic_tree == NULL) return;
-    gtk_widget_set_hexpand (GTK_WIDGET(window), TRUE);
-    gtk_widget_set_vexpand (GTK_WIDGET(window), TRUE);
 
-    gl = group_list_new(topic_tree);
-    /*
-    tg = topic_group_new();
-    flash = flashcard_new();
-    flashcard_set_sides(flash, "test", "reverse\ntest");
-    flashcard_set_rimage(flash, "rtest.jpg");
-    topic_group_add_flashcard(tg, flash);
-    flash = flashcard_new();
-    flashcard_set_sides(flash, "test2", "reverse second\ntest");
-    flashcard_set_image(flash, "rtest.jpg");
-    flashcard_set_score(flash, 20);
-    topic_group_add_flashcard(tg, flash);
-    */
-    /*
-    guint id = 1;
-    tg = g_tree_lookup (topic_tree, &id);
-    if (tg == NULL) {tg = topic_group_new();
-        g_tree_insert (topic_tree, &(tg->id), tg);
-    }
-    */
+static void widget_stack_init (WidgetStack *widget_stack) {
+    gtk_widget_set_hexpand (GTK_WIDGET(widget_stack), TRUE);
+    gtk_widget_set_vexpand (GTK_WIDGET(widget_stack), TRUE);
 
-    //flashcard_group = group_widget_new(tg);
-    gtk_widget_set_hexpand (GTK_WIDGET(window), TRUE);
-    gtk_container_add (GTK_CONTAINER (window), gl);
-    g_signal_connect (gl, "closed",
-        G_CALLBACK (print_hello), window);
-    gtk_widget_show (gl);
+    widget_stack->size = 0;
+}
+
+GtkWidget* widget_stack_new() {
+    GtkWidget *widget = g_object_new (TYPE_WIDGET_STACK, 0);
+
+    return widget;
+}
+
+void widget_stack_add_child (WidgetStack *stack, GtkWidget *widget) {
+    gchar *tag = g_strdup_printf ("%d", ++stack->size);
+    gtk_stack_add_named (GTK_STACK (stack), widget, tag);
+    gtk_widget_show (widget);
+    gtk_stack_set_visible_child_name (GTK_STACK (stack), tag);
+    g_signal_connect (widget, "quit",
+        G_CALLBACK(widget_stack_remove_child), stack);
+
+    g_free (tag);
+}
+
+void widget_stack_remove_child (GtkWidget *child, GtkWidget *stack_w) {
+    WidgetStack *stack = WIDGET_STACK (stack_w);
+    gtk_container_remove (GTK_CONTAINER (stack), child);
+    gtk_widget_destroy (child);
+    char *tag = g_strdup_printf ("%d", stack->size);
+    child = gtk_stack_get_child_by_name(GTK_STACK (stack), tag);
+    g_free (tag);
     
-    /*
-    quiz = quiz_new (tg, 5);
-    gtk_container_add (GTK_CONTAINER (window), quiz);
-    g_signal_connect (quiz, "quiz_finished",
-        G_CALLBACK (print_hello), NULL);
-    //gtk_widget_show (quiz);
-
-  button_box = gtk_button_box_new (GTK_ORIENTATION_HORIZONTAL);
-  gtk_container_add (GTK_CONTAINER (window), button_box);
-  button = gtk_button_new_with_label ("Hello World");
-  g_signal_connect (button, "clicked", G_CALLBACK (print_hello), NULL);
-  g_signal_connect_swapped (button, "clicked", G_CALLBACK (gtk_widget_destroy),
-    window);
-  gtk_container_add (GTK_CONTAINER (button_box), button);
-  */
-}
-
-GtkWidget* main_window_new() {
-    main_window = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-
-    //@TEMP
-    main_test(main_window);
-
-    return main_window;
+    while ((child == NULL || gtk_widget_in_destruction (child))
+        && stack->size > 0) {
+        tag = g_strdup_printf ("%d", --stack->size);
+        child = gtk_stack_get_child_by_name (GTK_STACK (stack), tag);
+        g_free (tag);
+    }
+    if (stack->size == 0) {
+        g_signal_emit (stack, widget_stack_signals[STACK_EMPTIED], 0);
+        return;
+    }
+    gtk_stack_set_visible_child (GTK_STACK (stack), child);
 }

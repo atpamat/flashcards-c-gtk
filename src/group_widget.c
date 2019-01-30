@@ -30,6 +30,7 @@ void group_widget_exit (GtkWidget *widget, GroupWidget *gw);
 
 enum {
     WIDGET_EXIT,
+    SUBWIDGET_OPENED,
     LAST_SIGNAL
 };
 
@@ -45,7 +46,15 @@ static void group_widget_class_init(GroupWidgetClass *klass) {
     widget_class = (GtkWidgetClass*) klass;
 
     group_widget_signals[WIDGET_EXIT] =
-        g_signal_new ("group_closed",
+        g_signal_new ("quit",
+                      G_OBJECT_CLASS_TYPE (gobject_class),
+                      G_SIGNAL_RUN_FIRST | G_SIGNAL_ACTION,
+                      0,
+                      NULL, NULL,
+                      NULL,
+                      G_TYPE_NONE, 0);
+    group_widget_signals[SUBWIDGET_OPENED] =
+        g_signal_new ("subwidget_opened",
                       G_OBJECT_CLASS_TYPE (gobject_class),
                       G_SIGNAL_RUN_FIRST | G_SIGNAL_ACTION,
                       0,
@@ -146,8 +155,7 @@ void group_widget_take_quiz (GtkWidget *widget, GroupWidget *gw) {
     gtk_widget_hide (gw->scrollbox);
     gtk_box_pack_start (GTK_BOX (gw), quiz, TRUE, TRUE, 0);
     gtk_widget_show (quiz);
-    g_signal_connect (quiz, "quiz_finished",
-        G_CALLBACK(group_widget_finish_quiz), gw);
+    g_signal_connect (quiz, "quit", G_CALLBACK(group_widget_finish_quiz), gw);
 }
 
 void group_widget_finish_quiz (GtkWidget *widget, GroupWidget *gw) {

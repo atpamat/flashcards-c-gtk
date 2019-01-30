@@ -16,13 +16,20 @@
 */
 
 #include "gtk/gtk.h"
+#include "glib.h"
 #include "window.h"
 #include "file_management.h"
+#include "database.h"
 
-void destroy (GtkWidget *widget, gpointer *data)
-{
-    // save all data here probably
-    gtk_main_quit ();
+#include "topic_group.h"
+#include "group_list.h"
+
+GTree *topic_tree;
+
+void destroy (GtkWidget *widget, gpointer *data) {
+    database_save(topic_tree);
+    sqlite3_shutdown();
+    g_application_quit (G_APPLICATION (data) );
 }
 
 static void activate (GtkApplication* app, gpointer user_data) {
@@ -30,9 +37,20 @@ static void activate (GtkApplication* app, gpointer user_data) {
     GtkWidget *window;
 
     window = gtk_application_window_new (app);
-    GtkWidget *main_window = main_window_new();
+    GtkWidget *main_window = widget_stack_new();
     gtk_container_add (GTK_CONTAINER(window), main_window);
     gtk_widget_show (main_window);
+
+    sqlite3_initialize();
+    database_init("database.db");
+    topic_tree = database_read();
+    if (topic_tree == NULL) {
+        gtk_main_quit();
+        return;
+    }
+    GtkWidget *group_list = group_list_new (topic_tree);
+    widget_stack_add_child (main_window, group_list);
+    g_signal_connect (main_window, "emptied", G_CALLBACK (destroy), app);
 
     gtk_window_set_title (GTK_WINDOW (window), "Flashcards");
     gtk_window_set_default_size (GTK_WINDOW (window), 1024, 800);
