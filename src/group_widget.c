@@ -29,6 +29,7 @@ void group_widget_create_flashcard (GtkWidget *widget, GroupWidget *gw);
 void group_widget_take_quiz (GtkWidget *widget, GroupWidget *gw);
 void group_widget_finish_quiz (GtkWidget *widget, GroupWidget *gw);
 void group_widget_import_data (GtkWidget *widget, GroupWidget *gw);
+void group_widget_import_data_response (GtkDialog *dia, gint res, gpointer data);
 void group_widget_exit (GtkWidget *widget, GroupWidget *gw);
 
 enum {
@@ -176,7 +177,6 @@ void group_widget_finish_quiz (GtkWidget *widget, GroupWidget *gw) {
 }
 
 void group_widget_import_data_response (GtkDialog *dia, gint res, gpointer data) {
-    g_print ("response is %d\n", res);
     GroupWidget *gw = (GroupWidget*)data;
     if (res == -3) {
         GtkFileChooser *chooser = GTK_FILE_CHOOSER (dia);
@@ -189,10 +189,7 @@ void group_widget_import_data_response (GtkDialog *dia, gint res, gpointer data)
 void group_widget_import_data (GtkWidget *widget, GroupWidget *gw) {
     GtkDialog *file_dialog = gtk_file_chooser_dialog_new
         ("Select file to import", gw, GTK_FILE_CHOOSER_ACTION_OPEN, ("_Cancel"),
-                                      GTK_RESPONSE_CANCEL,
-                                      ("_Open"),
-                                      GTK_RESPONSE_ACCEPT,
-                                      NULL);
+         GTK_RESPONSE_CANCEL, ("_Open"), GTK_RESPONSE_ACCEPT, NULL);
     gtk_widget_show (GTK_WIDGET (file_dialog));
     g_signal_connect (GTK_DIALOG (file_dialog), "response",
         G_CALLBACK (group_widget_import_data_response), gw);
