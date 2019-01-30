@@ -129,7 +129,7 @@ void flashcard_scored (GtkWidget *widget, Quiz *quiz) {
     Flashcard *f = FLASHCARD_WIDGET (quiz->flashcard_widget)->flashcard;
     gint retention_key =
         FLASHCARD_WIDGET (quiz->flashcard_widget)->score_assigned;
-    retention_key = f->retention + 15;
+    retention_key = -f->retention + 15;
     random_chooser_insert(quiz->random_pool, retention_key, f);
 
     quiz_set_current_flashcard(quiz, random_chooser_get(quiz->random_pool));
@@ -141,7 +141,7 @@ void flashcard_scored (GtkWidget *widget, Quiz *quiz) {
 
 void add_flashcard_to_random_pool(Flashcard *f, gpointer data) {
     Quiz *quiz = (Quiz*)data;
-    random_chooser_insert(quiz->random_pool, f->retention, f);
+    random_chooser_insert(quiz->random_pool, -f->retention, f);
 }
 
 void quiz_set_current_flashcard (Quiz *q, Flashcard *f) {
