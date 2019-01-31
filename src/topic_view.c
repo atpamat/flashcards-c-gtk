@@ -25,6 +25,10 @@ void topic_view_delete_request (GtkWidget *widget, TopicView *data);
  * emits "clicked" signal
  */
 void topic_view_open_request (GtkWidget *widget, TopicView *data);
+/**
+ * updates @tv with data from @tv->topic_group
+ */
+void topic_view_update (TopicView *tv);
 
 enum {
     TOPIC_VIEW_OPEN,
