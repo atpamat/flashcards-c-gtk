@@ -36,6 +36,15 @@ G_BEGIN_DECLS
 #define IS_QUIZ_CLASS(klass)    (G_TYPE_CHECK_CLASS_TYPE ((klass), TYPE_QUIZ))
 #define QUIZ_GET_CLASS(obj)     (G_TYPE_INSTANCE_GET_CLASS ((obj), TYPE_QUIZ, QuizClass))
 
+/**
+ * Quiz displays Flashcards as FlashcardWidgets
+ * and controls the flow of quiz
+ *
+ * Signals:
+ * "quit": emitted when quiz finishes
+ * "subwidget_opened": emitted when Quiz creates a widget
+ * which should display over it
+ */
 typedef struct _Quiz Quiz;
 typedef struct _QuizClass QuizClass;
 
@@ -59,9 +68,20 @@ struct _QuizClass {
 };
 
 GType           quiz_get_type(void) G_GNUC_CONST;
+/**
+ * quiz_new:
+ * @tg: TopicGroup from which flashcards will be chosen
+ * @question_count
+ * \returns new Quiz objec
+ */
 GtkWidget*      quiz_new        (TopicGroup     *tg,
                                  guint          questions_count);
 
+/**
+ * quiz_set_group:
+ * @quiz: Quiz object
+ * @tg: Topic group to set as @quiz'es Flashcard pool
+ */
 void            quiz_set_group  (Quiz           *quiz,
                                  TopicGroup     *tg);
 

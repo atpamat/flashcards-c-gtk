@@ -17,7 +17,13 @@
 
 #include "topic_view.h"
 
+/**
+ * emits "delete" signal
+ */
 void topic_view_delete_request (GtkWidget *widget, TopicView *data);
+/**
+ * emits "clicked" signal
+ */
 void topic_view_open_request (GtkWidget *widget, TopicView *data);
 
 enum {

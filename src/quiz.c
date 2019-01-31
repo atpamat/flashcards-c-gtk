@@ -20,10 +20,29 @@
 
 #include "quiz.h"
 
+/**
+ * emits "quit" signal when user finishes the @quiz
+ */
 void finish_quiz(GtkWidget *widget, Quiz *quiz);
+/**
+ * called when last question from quiz is answered
+ * shows the button to finish quiz
+ */
 void quiz_ended (Quiz *quiz);
+/**
+ * callback of "score_assigned" signal from GroupWidget
+ * continues to next flashcard or calls quiz_ended if
+ * user answered enough questions
+ */
 void flashcard_scored (GtkWidget *widget, Quiz *quiz);
+/**
+ * adds Flashcard @f to the pool of flashcards from where
+ * next ones will be drawn
+ */
 void add_flashcard_to_random_pool(Flashcard *f, gpointer data);
+/**
+ * displays Flashcard @f as next question
+ */
 void quiz_set_current_flashcard (Quiz *q, Flashcard *f);
 
 enum {

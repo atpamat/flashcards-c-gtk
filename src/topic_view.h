@@ -35,6 +35,17 @@ G_BEGIN_DECLS
 typedef struct _TopicView TopicView;
 typedef struct _TopicViewClass TopicViewClass;
 
+/**
+ * TopicView preview of TopicGroup
+ *
+ * Signals:
+ * "clicked": emitted when user tries to open
+ * TopicGroup stored in TopicView
+ * "edited": emitted when TopicGroup stored in
+ * TopicView is modified
+ * "deleted": emitted as a request to delete
+ * TopicGroup and destroy this widget
+ */
 struct _TopicView {
     GtkBox parent_instance;
     
@@ -50,6 +61,12 @@ struct _TopicViewClass {
 };
 
 GType           topic_view_type(void) G_GNUC_CONST;
+
+/**
+ * topic_view_new:
+ * @tg: TopicGroup object
+ * \returns new TopicView object representing @tg
+ */
 GtkWidget*      topic_view_new        (TopicGroup *tg);
 
 G_END_DECLS

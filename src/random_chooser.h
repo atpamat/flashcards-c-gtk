@@ -24,15 +24,48 @@
 
 typedef struct _RandomChooser RandomChooser;
 
+/**
+ * RandomChooser allows drawing of random object
+ * in pool. Object with highest priority are more
+ * likely to be drawn first.
+ */
 struct _RandomChooser {
     PQueue *q;
     gpointer pool;
     guint size;
 };
 
+/**
+ * random_chooser_init:
+ * @n: maximum amount of objects that can be added to the pool
+ * \returns RandomChooser object
+ */
 RandomChooser* random_chooser_init (guint n);
+
+/**
+ * random_chooser_insert:
+ * @rc: RandomChooser object
+ * @key: priority of added object
+ * @data: object to add to @rc
+ *
+ * Adds @data to @rc's object pool with priority @key
+ */
 void random_chooser_insert (RandomChooser *rc, gint key, gpointer data);
+
+/**
+ * random_chooser_get:
+ * @rc: RandomChooser object
+ * \returns randomly chosen object from @rc and removes it from
+ * object pool
+ */
 gpointer random_chooser_get (RandomChooser *rc);
+
+/**
+ * random_chooser_free:
+ * @rc: RandomChooser object
+ * 
+ * frees memory allocated to @rc without freeing object in pool
+ */
 void random_chooser_free (RandomChooser *rc);
 
 #endif // RANDOM_CHOOSER_H

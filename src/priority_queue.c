@@ -20,6 +20,9 @@
 #define A_PRIO(i) heap_elem(q, i)->priority
 #define A_DATA(i) heap_elem(q, i)->data
 
+/**
+ * HeapElem allows storing new elements in max heap
+ */
 typedef struct _HeapElem {
     gpointer data;
     gint priority;

@@ -18,7 +18,18 @@
 #include "topic_group.h"
 #include "config.h"
 
+/**
+ * comparator function to pass to g_tree_foreach
+ * sorts flashcards by ascending ids
+ */
 gint flashcards_compare_by_id(gconstpointer a, gconstpointer b);
+/**
+ * @data stores FlashcardTraversal objects
+ * this function is a helper for for_flashcard_in_topic_group()
+ * It is passed to g_tree_foreach() and then executes
+ * @data->f(flashcard, @data->data) on every flashcard
+ * in TopicGroup
+ */
 gboolean topic_group_traverse(gpointer key, gpointer value, gpointer data);
 
 /* FlashcardTraversal
@@ -30,13 +41,6 @@ typedef struct _FlashcardTraversal {
     gpointer data;
 } FlashcardTraversal;
 
-/**
- * \brief topic_group_new() is an initializer for TopicGroup
- *
- * Initializes empty instance of TopicGroup
- *
- * \return TopicGroup
- */
 TopicGroup* topic_group_new() {
     return topic_group_new_with_id (topic_group_new_id());
 }
@@ -84,7 +88,9 @@ void topic_group_remove_flashcard_by_id (TopicGroup *t, guint id) {
 }
 
 Flashcard* topic_group_get_flashcard_by_id (TopicGroup *t, guint id) {
-    return (Flashcard*) g_tree_lookup (t->flashcards, &id);
+    gpointer result =  g_tree_lookup (t->flashcards, &id);
+    if (result == NULL) return NULL;
+    return (Flashcard*)result;
 }
 
 void for_flashcard_in_topic_group(TopicGroup *t,
